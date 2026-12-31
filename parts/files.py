@@ -61,9 +61,10 @@ class Keep:
 
     def undo(self):
         """Takes the last save back. Gives what could not be taken back."""
-        if self._last("done", "taking back"):
+        if self._last("done", "started", "taking back"):
             with self.alone():
-                self._recover()
+                if said := self._recover():  # the last save or undo was interrupted, and is put right now
+                    return said
                 if last := self._last("done"):
                     last[1]["state"] = "taking back"
                     self._write_record(*last)

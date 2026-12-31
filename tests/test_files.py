@@ -184,6 +184,15 @@ else:
                     self.assertEqual(self.everything(), self.before)
         self.assertGreater(stops, 15)
 
+    def test_undo_after_a_stop_takes_back_only_what_was_begun(self):
+        self.keep.save([(LDR, OLD, NEW)], DAY)
+        first = self.everything()
+        name, record = next(self.keep._records())
+        self.write(LDR, b"half")
+        self.keep._write_record("0002.json", {**record, "state": "started", "files": [{**record["files"][0], "old": files._pack(NEW), "new": files._pack(b"half")}]})
+        self.assertIn("interrupted", " ".join(self.keep.undo()))
+        self.assertEqual(self.everything(), first)
+
     def test_two_at_once(self):
         self.keep.save(self.changes[:1], DAY)
         with self.keep.alone(), self.assertRaisesRegex(Problem, "busy"):

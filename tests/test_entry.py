@@ -80,6 +80,9 @@ class TheRest(unittest.TestCase):
                          ("Box 1, drawer 2", ("Line robot",), "https://example.com/r.pdf", "the blue ones, see http://x.example"))
         self.assertEqual((line.amount, line.part.name, line.number), (25, "Resistor 10k", 1))
 
+    def test_a_place_that_is_a_number(self):
+        self.assertEqual((one("3 LDR @12").place, one("3 LDR @12 left").place), ("12", "12 left"))
+
     def test_three_strokes_are_not_kept(self):
         self.assertEqual(one("? LDR @Box 1 /// was 2 // or so").remark, "")
         self.assertEqual(one("? LDR // kept").remark, "kept")

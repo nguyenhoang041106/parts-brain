@@ -9,7 +9,7 @@ from . import Problem
 from .names import UNIT_ALONE, Named, read_name
 
 LINK = re.compile(r"https?://\S+|\[\[[^\[\]]+\]\]")
-MARK = re.compile(r"(?:^|(?<=\s))([@#])(?!\d+(?:\s|$))")  # “Box #2” is a place, not a project
+MARK = re.compile(r"(?:^|(?<=\s))(@|#(?!\d+(?:\s|$)))")  # in “Box #2” it is part of the name
 AMOUNT = re.compile(r"([+-]?)(\d+)\s*(x|×|pcs|pc|cái|con|chiếc|viên)?(?:\s+|$)(.*)", re.I)
 AT_THE_END = re.compile(r"(.*\S)\s+[x×](\d+)", re.I)
 COUNTS_SOMETHING = {"pin", "pins", "way", "ways", "channel", "channels", "ch", "digit", "digits", "bit", "pole", "inch", "kênh", "chân", "wire", "core", "cell"}

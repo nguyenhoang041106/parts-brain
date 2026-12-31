@@ -63,6 +63,11 @@ class Window(WithVault):
         self.assertEqual(self.everything(), before)
         self.assertIn("12V relay", self.w.text.get("1.0", "end"))
 
+    def test_a_problem_is_not_told_any_more_once_the_list_is_gone(self):
+        self.type("12 V relay")
+        self.type("")
+        self.assertEqual(self.w.said.get(), "")
+
     def test_the_preview_comes_by_itself(self):
         self.w.text.insert("1.0", "1x LDR")
         for _ in range(100):
@@ -80,6 +85,14 @@ class Window(WithVault):
         self.answer = True
         self.w.save()
         self.assertIn("\nhave: 10\n", self.read("wiki/parts/LDR.md"))
+
+    def test_a_list_that_took_the_last_ones(self):
+        self.part("LDR", have=1)
+        self.w.look()
+        self.type("-1 LDR")
+        self.w.save()
+        self.type("-1 LDR")
+        self.assertIn("already entered", self.w.said.get())
 
     def test_the_vault_changed_since_the_preview(self):
         self.part("LDR", have=5)

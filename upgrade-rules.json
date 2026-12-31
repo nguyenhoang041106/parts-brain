@@ -1,0 +1,6 @@
+{
+  "upgrade": "Parts brain 0.1.0",
+  "may_add": ["wiki/parts/**", "parts/**"],
+  "may_extend": ["wiki/parts/**", "parts/**"],
+  "may_set_properties": ["have", "places", "projects", "datasheet", "counted"]
+}

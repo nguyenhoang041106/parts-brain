@@ -28,7 +28,7 @@ HELP = """One part on each line:
 1x 12V relay                 with x if the name starts with a number
 20x 10k, 22k resistor        two parts, 20 of each
 1x ESP32 #Line robot         used in this project
-2 LM7805 https://…  // spare datasheet, then a remark
+2 LM7805 https://… // spare  its datasheet, then a remark
 
 A line with only @Box 1 goes for all lines below it."""
 
@@ -53,7 +53,7 @@ class Window:
                 ctypes.windll.shcore.SetProcessDpiAwareness(1)
         self.settings_file, self.settings = settings, {}
         self.store = self.keep = self.waiting = self.shown = None
-        self.last_text, self.alive = "", True
+        self.last_text, self.told, self.alive = "", None, True
         self.root = root = tk.Tk()
         root.title(f"Parts brain {VERSION}")
         root.minsize(900, 560)
@@ -194,6 +194,8 @@ class Window:
         self.table.delete(*self.table.get_children())
         self.save_button.state(["!disabled" if plan and plan.changes else "disabled"])
         if not plan:
+            if self.said.get() == self.told:
+                self.said.set("")
             self.preview_frame.pack_forget()
             self.help.pack(fill="both", expand=True)
             return
@@ -204,7 +206,9 @@ class Window:
             self.table.insert("", "end", values=(row.line.number, row.what, row.line.text if row.problem else row.name, "" if row.problem else amount(row), ", ".join(row.places), say),
                               tags=("problem",) if row.problem else ("hint",) if say else ())
         if not quiet:
-            self.said.set(plan.problems[0] if plan.problems else f"{summary(plan)} Nothing is written until you press Save." if plan.changes else "Everything in this list is in the vault already.")
+            day = plan.problems and self.keep.entered(plan.mark)
+            self.said.set(f"This list was already entered on {day}. {plan.problems[0]}" if day else plan.problems[0] if plan.problems else f"{summary(plan)} Nothing is written until you press Save." if plan.changes else "Everything in this list is in the vault already.")
+            self.told = self.said.get()
 
     def _row_chosen(self, _):
         chosen = self.table.selection()

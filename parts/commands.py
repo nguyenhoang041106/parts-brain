@@ -50,8 +50,7 @@ def _do(ask):
     keep = Keep(ask.vault, ask.keep)
     if ask.do == "undo":
         Store(ask.vault, ask.folder)
-        said = [*keep.recover(), *keep.undo()]
-        print("\n".join(["The last save was taken back.", *said]))
+        print("\n".join(["The last save was taken back.", *keep.undo()]))
         return 0
     if ask.do == "save":
         for said in keep.recover():
@@ -73,14 +72,14 @@ def _do(ask):
         return 0
     lines = load(ask.list)
     plan = make(store, lines, ask.today)
+    if ask.do == "save" and not ask.again and (day := keep.entered(plan.mark)):
+        print(f"This list has + or - in it and was already entered on {day}, so nothing was written. Add --again to enter it a second time.")
+        return 0
     print("\n".join(describe(plan)))
     if plan.problems:
         raise Problem(f"{many(len(plan.problems), 'line')} with a problem. Nothing was written.")
     if ask.do == "check":
         print(f"{summary(plan)} Nothing was written: this was only a check.")
-        return 0
-    if not ask.again and (day := keep.entered(plan.mark)):
-        print(f"This list has + or - in it and was already entered on {day}, so nothing was written. Add --again to enter it a second time.")
         return 0
     if plan.changes:
         keep.save(plan.changes, ask.today, plan.mark)

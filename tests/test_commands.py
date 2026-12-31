@@ -54,6 +54,13 @@ class Commands(WithVault):
         self.assertEqual(self.everything(), before)
         self.assertIn("nothing to undo", self.run_it("undo", self.vault, code=1))
 
+    def test_a_list_that_took_the_last_ones(self):
+        self.run_it("save", self.vault, self.list("1x LDR", "a.txt"))
+        path = self.list("-1 LDR")
+        self.run_it("save", self.vault, path)
+        self.assertIn("already", self.run_it("save", self.vault, path))
+        self.assertIn("only 0", self.run_it("save", self.vault, path, "--again", code=1))
+
     def test_problems(self):
         said = self.run_it("save", self.vault, self.list("5 LDR\n12 V relay"), code=1)
         self.assertIn("Line 2", said)
