@@ -28,6 +28,7 @@ Anyone who runs a server at home is better off with Part-DB.
 | `parts/table.py` | the two tables for Obsidian |
 | `parts/commands.py`, `parts/window.py` | the two ways to use it |
 | `lab/drive.py` | stands in for a person in the vault test lab |
+| `lab/pictures.py` | makes the pictures of the guide |
 
 ## Rules it keeps
 
@@ -36,11 +37,14 @@ Anyone who runs a server at home is better off with Part-DB.
 - The amount is one number for all places. Amounts for each place would need a form that Obsidian tables cannot show.
 - A new note never takes the name of another note in the vault, because links would then lead to the wrong one. It gets " (part)" at the end.
 - Every write goes to a second file first and is put in place whole. A save by Obsidian in the same moment wins, and the list stops.
+- On Windows a file is often held for a moment by Obsidian, OneDrive or a virus scanner. Every step tries again for half a second before it gives up.
+- What undo could not put back stays in its record, so that the next undo does the rest.
 - What undo needs is written before the first note is touched. After a sudden stop the next start takes the half-done list back.
 - A line from KiCad gets a part only if the names are the same, if one part says the same and more, or if a person chose it before. Everything else is a suggestion.
 - Not counted is not missing. Such a line stands under `to_check`.
 - What a project needs stands in one table in one note, for one board. Obsidian and the person may change it, and the program reads it back.
 - `missing` and `to_check` are written into the note, because a Bases table can only show properties. Every save brings them up to date in the same step, so one undo takes back both.
+- All open parts lists are looked up once for each preview, and names are read once. With 500 parts and 20 projects a preview takes less than a second.
 - The project note itself is never touched.
 - The label page is plain HTML with sizes in mm. The browser prints it, so no printer driver and no PDF library is needed.
 

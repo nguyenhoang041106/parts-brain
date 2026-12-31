@@ -13,10 +13,10 @@ summary{cursor:pointer;padding:10px 0;font-weight:600}summary span{color:var(--s
 h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3px 18px 3px 0;vertical-align:top}td:first-child{white-space:nowrap}a{color:inherit}
 @media(max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:8px}}
 </style><main><h1 class=expected>Nothing unexpected found</h1><p>Nothing unexpected happened in any situation that was tried.</p><dl>
-<dt>Command<dd>python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work}
-<dt>Undo<dd>python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work} --undo
-<dt>Prepared with<dd>python3 /root/work/parts-brain/lab/drive.py {vault} --prepare
-<dt>Upgrade rules<dd>Parts brain 0.2.0
+<dt>Command<dd>python3 parts-brain/lab/drive.py {vault} --keep {work}
+<dt>Undo<dd>python3 parts-brain/lab/drive.py {vault} --keep {work} --undo
+<dt>Prepared with<dd>python3 parts-brain/lab/drive.py {vault} --prepare
+<dt>Upgrade rules<dd>Parts brain 1.0.0
 <dt>Vaults<dd>size normal, number 1
 <dt>Computer<dd>Linux 6.18.44-fc-v5796, Python 3.13.18
 </dl><table>
@@ -33,7 +33,7 @@ h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3p
 <tr><td class=expected><b>Fine</b><td><a href='#large'>A large vault</a>
 </table>
 <h2 id=once>It runs once</h2>
-<p>It took 3.3 seconds and changed 97 files.</p>
+<p>It took 2.8 seconds and changed 97 files.</p>
 <h3>The vault before and after</h3><p><b class=expected>Expected: 247</b></p><p class=soft>Announced in the upgrade's rules file, or done by Obsidian itself.</p><details><summary>Announced by the upgrade <span>(247)</span></summary><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
 <i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
@@ -435,9 +435,9 @@ h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3p
 <h2 id=undo-later>It is taken back after you wrote more</h2>
 <p>The lines written by hand in 7 notes are still there.</p>
 <h2 id=odd>Odd names and odd notes</h2>
-<p>It ran through: 704 files, 3.1 seconds.</p>
+<p>It ran through: 704 files, 2.8 seconds.</p>
 <h2 id=empty>A vault that is nearly empty</h2>
-<p>It ran through: 63 files, 2.2 seconds.</p>
+<p>It ran through: 63 files, 2.1 seconds.</p>
 <h2 id=locked>A file is held open by another program</h2>
 <p>The file that was held open: wiki/parts/Test chip 37.md. The upgrade ended with the error number 1 (wiki/parts/Test chip 37.md could not be written: it is marked as read-only. Nothing was changed.).</p>
 <h2 id=stopped>It is stopped in the middle</h2>
@@ -446,5 +446,5 @@ h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3p
 <h2 id=edited>You write in the notes while it runs</h2>
 <p>Tried at 12 different moments, in 5 notes. Every line written by hand is still there.</p>
 <h2 id=large>A large vault</h2>
-<p>It ran through: 5479 files, 3.2 seconds.</p>
+<p>It ran through: 5479 files, 3.0 seconds.</p>
 <h2>Not checked</h2><ul><li>The real vault. These were made-up ones.<li>Whether new text is true or useful. Read it yourself.<li>What plugins show, and the results of queries and .base views.<li>What is inside pictures, PDFs and other files, apart from whether they are the same file.<li>A power cut also loses what the disk had not written yet. The lab only stops the program.</ul></main></html>

@@ -104,7 +104,7 @@ class Window:
         self.text.pack(fill="both", expand=True)
         self.text.bind("<<Modified>>", self._typed)
         self.help = tk.Label(right, text=HELP, justify="left", anchor="nw", font="TkFixedFont", padx=14, pady=8)
-        self.preview_frame, self.table = self._table(right, {"line": ("Line", 45), "what": ("What", 90), "part": ("Part", 190), "amount": ("Amount", 80), "place": ("Place", 110), "say": ("Look at", 210)})
+        self.preview_frame, self.table = self._table(right, {"line": ("Line", 40), "what": ("What", 80), "part": ("Part", 160), "amount": ("Amount", 65), "place": ("Place", 90), "say": ("Look at", 200)})
         self.table.tag_configure("problem", foreground="#a9341f")
         self.table.tag_configure("hint", foreground="#7a5600")
         self.table.bind("<<TreeviewSelect>>", self._row_chosen)

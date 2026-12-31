@@ -1,10 +1,10 @@
 {
  "verdict": "expected",
  "facts": {
-  "Command": "python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work}",
-  "Undo": "python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work} --undo",
-  "Prepared with": "python3 /root/work/parts-brain/lab/drive.py {vault} --prepare",
-  "Upgrade rules": "Parts brain 0.2.0",
+  "Command": "python3 parts-brain/lab/drive.py {vault} --keep {work}",
+  "Undo": "python3 parts-brain/lab/drive.py {vault} --keep {work} --undo",
+  "Prepared with": "python3 parts-brain/lab/drive.py {vault} --prepare",
+  "Upgrade rules": "Parts brain 1.0.0",
   "Vaults": "size normal, number 2",
   "Computer": "Linux 6.18.44-fc-v5796, Python 3.13.18"
  },
@@ -16,11 +16,11 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It took 3.2 seconds and changed 97 files."
+     "text": "It took 2.8 seconds and changed 97 files."
     }
    ],
    "kept": [
-    "/root/work/try/2/vaults/01 once"
+    "try/2/vaults/01 once"
    ],
    "comparisons": [
     {
@@ -28,9 +28,9 @@
      "times": 1,
      "verdict": "expected",
      "facts": {
-      "Before": "Made-up vault, 680 files, read 2026-12-31 15:09",
-      "After": "Made-up vault, 717 files, read 2026-12-31 15:09",
-      "Upgrade rules": "Parts brain 0.2.0",
+      "Before": "Made-up vault, 680 files, read 2026-12-31 15:30",
+      "After": "Made-up vault, 717 files, read 2026-12-31 15:30",
+      "Upgrade rules": "Parts brain 1.0.0",
       "Files": "620 the same, 60 changed, 37 new, 0 gone",
       "Older problems": "4 links led nowhere before the upgrade already. They are not counted."
      },
@@ -3340,7 +3340,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It ran through: 704 files, 3.0 seconds."
+     "text": "It ran through: 704 files, 2.8 seconds."
     }
    ],
    "kept": [],
@@ -3409,7 +3409,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It ran through: 5479 files, 3.2 seconds."
+     "text": "It ran through: 5479 files, 3.0 seconds."
     }
    ],
    "kept": [],

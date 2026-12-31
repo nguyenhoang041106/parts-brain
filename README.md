@@ -1,7 +1,7 @@
 # Parts brain
 
-Version 0.2.0, 31 December 2026. This is the second of three parts. **Use it on the made-up vault or on a copy, not on
-the real vault yet.**
+Version 1.0.0, 31 December 2026. **Try it on the made-up vault first, then on a copy of yours. Make a backup before you use it on
+the real vault.** It was tested on Linux with made-up vaults, not yet on Windows.
 
 It keeps your electronic parts as notes in Obsidian: how many there are, where they lie, the datasheet, and the
 projects that use them. You type a short list, one part on each line. The program shows what it understood, and
@@ -9,6 +9,10 @@ writes the notes when you press Save. Give it a parts list from KiCad, and it sa
 It also makes labels to print.
 
 It installs nothing and needs no internet. It needs Python 3.10 or newer, which Thonny brings along.
+
+The [guide with pictures](docs/GUIDE.md) goes once through everything.
+
+![What a project is missing](docs/pictures/3-what-is-missing.png)
 
 ## Try it on Windows, in five minutes
 
@@ -160,6 +164,8 @@ program says what it could not take back.
 The copies for undo are in a folder next to the vault, named like the vault with ` - parts undo` at the end. They hold text
 from your notes, so treat the folder like the vault. If you delete it, the notes stay, but older lists can no longer be taken back.
 
+If a note could not be put back because another program held it, press **Undo last save** again: only that note is left to do.
+
 Undo is not a backup. Keep a copy of the vault as well.
 
 ## Remove it
@@ -190,6 +196,8 @@ python parts_brain.py labels VAULT --places --to labels.html --size 38.1x21.2 --
 A list with `+` or `-` is not entered twice by accident. `--again` does it on purpose. `--folder` chooses another folder for
 the parts and `--keep` another one for undo. To set them for the window, write them in `settings.json` beside the
 program: `{"vault": "…", "folder": "wiki/parts", "keep": "…"}`.
+
+`lab/pictures.py` makes the pictures of the guide, on Linux. `python3 -m unittest discover -s tests -t .` runs the tests.
 
 The commands end with 0 if all is well, 1 if nothing was done or found, 2 if the command itself was wrong.
 
