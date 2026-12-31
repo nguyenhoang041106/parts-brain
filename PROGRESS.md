@@ -1,9 +1,9 @@
 # Progress
 
-Batch 1 of 3 is done: version 0.1.0, 31 December 2026. Batches 2 and 3 wait for a "continue".
+Batches 1 and 2 of 3 are done: version 0.2.0, 31 December 2026. Batch 3 waits for a "continue".
 
 - [x] Batch 1: part notes, quick entry, search, stock count, undo, window, commands. Tested in the vault test lab, see RESULT.md
-- [ ] Batch 2: read a KiCad parts list, say what is missing for a project, printable labels
+- [x] Batch 2: read a KiCad parts list, say what is missing for a project, what to buy, finished projects, printable labels. Tested the same way
 - [ ] Batch 3: guide with pictures, review, version 1.0.0
 
 To go on: git clone parts-brain.bundle parts-brain, read docs/design.md and RESULT.md, run

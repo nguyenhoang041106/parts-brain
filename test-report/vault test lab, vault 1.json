@@ -4,7 +4,7 @@
   "Command": "python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work}",
   "Undo": "python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work} --undo",
   "Prepared with": "python3 /root/work/parts-brain/lab/drive.py {vault} --prepare",
-  "Upgrade rules": "Parts brain 0.1.0",
+  "Upgrade rules": "Parts brain 0.2.0",
   "Vaults": "size normal, number 1",
   "Computer": "Linux 6.18.44-fc-v5796, Python 3.13.18"
  },
@@ -16,7 +16,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It took 2.2 seconds and changed 93 files."
+     "text": "It took 3.3 seconds and changed 97 files."
     }
    ],
    "kept": [
@@ -28,17 +28,17 @@
      "times": 1,
      "verdict": "expected",
      "facts": {
-      "Before": "Made-up vault, 680 files, read 2026-12-31 14:33",
-      "After": "Made-up vault, 713 files, read 2026-12-31 14:33",
-      "Upgrade rules": "Parts brain 0.1.0",
-      "Files": "620 the same, 60 changed, 33 new, 0 gone",
+      "Before": "Made-up vault, 680 files, read 2026-12-31 15:09",
+      "After": "Made-up vault, 717 files, read 2026-12-31 15:09",
+      "Upgrade rules": "Parts brain 0.2.0",
+      "Files": "620 the same, 60 changed, 37 new, 0 gone",
       "Older problems": "4 links led nowhere before the upgrade already. They are not counted."
      },
      "hints": [],
      "counts": {
       "damage": 0,
       "look": 0,
-      "expected": 223
+      "expected": 247
      },
      "findings": [
       {
@@ -52,6 +52,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 100nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -80,6 +94,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 10nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -108,6 +136,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 1nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -136,6 +178,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 2.2nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -164,6 +220,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 22nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -192,6 +262,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 33nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -220,6 +304,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 4.7nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -248,6 +346,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 47nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -276,6 +388,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 68nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -304,6 +430,20 @@
          "line": 6,
          "before": "have: 5",
          "after": "have: 15"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Capacitor 82nF.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -340,7 +480,39 @@
       {
        "level": "expected",
        "kind": "announced",
+       "path": "wiki/parts/Header 1x4.md",
+       "message": "is new",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
        "path": "wiki/parts/L298N module.md",
+       "message": "is new",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/LM7805.md",
+       "message": "is new",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Missing parts.base",
+       "message": "is new",
+       "more": 0,
+       "samples": []
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Parts for 3D printed gearbox.md",
        "message": "is new",
        "more": 0,
        "samples": []
@@ -603,6 +775,20 @@
        "level": "expected",
        "kind": "announced",
        "path": "wiki/parts/Resistor 100k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 100k.md",
        "message": "the property \"counted\" was changed",
        "more": 0,
        "samples": [
@@ -638,6 +824,20 @@
          "line": 6,
          "before": "have: 20",
          "after": "have: 6"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 10k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -687,6 +887,20 @@
        "level": "expected",
        "kind": "announced",
        "path": "wiki/parts/Resistor 1k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 1k.md",
        "message": "the property \"counted\" was changed",
        "more": 0,
        "samples": [
@@ -722,6 +936,20 @@
          "line": 6,
          "before": "have: 20",
          "after": "have: 4"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 2.2k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -771,6 +999,20 @@
        "level": "expected",
        "kind": "announced",
        "path": "wiki/parts/Resistor 22k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 22k.md",
        "message": "the property \"counted\" was changed",
        "more": 0,
        "samples": [
@@ -806,6 +1048,20 @@
          "line": 6,
          "before": "have: 20",
          "after": "have: 8"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 33k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -855,6 +1111,20 @@
        "level": "expected",
        "kind": "announced",
        "path": "wiki/parts/Resistor 4.7k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 4.7k.md",
        "message": "the property \"counted\" was changed",
        "more": 0,
        "samples": [
@@ -890,6 +1160,20 @@
          "line": 6,
          "before": "have: 20",
          "after": "have: 9"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 47k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -939,6 +1223,20 @@
        "level": "expected",
        "kind": "announced",
        "path": "wiki/parts/Resistor 68k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 68k.md",
        "message": "the property \"counted\" was changed",
        "more": 0,
        "samples": [
@@ -974,6 +1272,20 @@
          "line": 6,
          "before": "have: 20",
          "after": "have: 11"
+        }
+       ]
+      },
+      {
+       "level": "expected",
+       "kind": "announced",
+       "path": "wiki/parts/Resistor 82k.md",
+       "message": "the property \"projects\" was changed",
+       "more": 0,
+       "samples": [
+        {
+         "line": 9,
+         "before": "projects:",
+         "after": "projects: [[3D printed gearbox]]"
         }
        ]
       },
@@ -3028,7 +3340,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It ran through: 704 files, 2.2 seconds."
+     "text": "It ran through: 704 files, 3.1 seconds."
     }
    ],
    "kept": [],
@@ -3054,7 +3366,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "The file that was held open: wiki/parts/Test chip 19.md. The upgrade ended with the error number 1 (wiki/parts/Test chip 19.md could not be written: it is marked as read-only. Nothing was changed.)."
+     "text": "The file that was held open: wiki/parts/Test chip 37.md. The upgrade ended with the error number 1 (wiki/parts/Test chip 37.md could not be written: it is marked as read-only. Nothing was changed.)."
     }
    ],
    "kept": [],
@@ -3097,7 +3409,7 @@
    "lines": [
     {
      "level": "expected",
-     "text": "It ran through: 5479 files, 2.4 seconds."
+     "text": "It ran through: 5479 files, 3.2 seconds."
     }
    ],
    "kept": [],

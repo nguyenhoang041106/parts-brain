@@ -16,7 +16,7 @@ h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3p
 <dt>Command<dd>python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work}
 <dt>Undo<dd>python3 /root/work/parts-brain/lab/drive.py {vault} --keep {work} --undo
 <dt>Prepared with<dd>python3 /root/work/parts-brain/lab/drive.py {vault} --prepare
-<dt>Upgrade rules<dd>Parts brain 0.1.0
+<dt>Upgrade rules<dd>Parts brain 0.2.0
 <dt>Vaults<dd>size normal, number 2
 <dt>Computer<dd>Linux 6.18.44-fc-v5796, Python 3.13.18
 </dl><table>
@@ -33,104 +33,144 @@ h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3p
 <tr><td class=expected><b>Fine</b><td><a href='#large'>A large vault</a>
 </table>
 <h2 id=once>It runs once</h2>
-<p>It took 2.2 seconds and changed 93 files.</p>
-<h3>The vault before and after</h3><p><b class=expected>Expected: 223</b></p><p class=soft>Announced in the upgrade's rules file, or done by Obsidian itself.</p><details><summary>Announced by the upgrade <span>(223)</span></summary><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
+<p>It took 3.2 seconds and changed 97 files.</p>
+<h3>The vault before and after</h3><p><b class=expected>Expected: 247</b></p><p class=soft>Announced in the upgrade's rules file, or done by Obsidian itself.</p><details><summary>Announced by the upgrade <span>(247)</span></summary><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 100nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 10nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 10nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 10nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 10nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 1nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 1nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 1nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 1nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 2.2nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 2.2nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 2.2nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 2.2nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 22nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 22nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 22nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 22nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 33nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 33nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 33nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 33nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 4.7nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 4.7nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 4.7nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 4.7nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 47nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 47nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 47nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 47nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 68nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 68nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 68nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 68nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Capacitor 82nF.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 5
-<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 82nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
+<i>after</i> have: 15</div></div><div class=file><b>wiki/parts/Capacitor 82nF.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Capacitor 82nF.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
-<i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Cảm biến siêu âm HC-SR04.md</b><br>is new</div><div class=file><b>wiki/parts/ESP32 DevKit.md</b><br>is new</div><div class=file><b>wiki/parts/L298N module.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 1.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 10.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 11.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 12.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 13.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 14.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 15.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 16.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 17.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 18.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 19.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 2.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 20.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 21.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 22.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 23.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 24.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 25.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 26.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 27.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 28.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 29.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 3.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 30.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 4.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 5.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 6.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 7.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 8.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 9.md</b><br>is new</div><div class=file><b>wiki/parts/Resistor 100k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
+<i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Cảm biến siêu âm HC-SR04.md</b><br>is new</div><div class=file><b>wiki/parts/ESP32 DevKit.md</b><br>is new</div><div class=file><b>wiki/parts/Header 1x4.md</b><br>is new</div><div class=file><b>wiki/parts/L298N module.md</b><br>is new</div><div class=file><b>wiki/parts/LM7805.md</b><br>is new</div><div class=file><b>wiki/parts/Missing parts.base</b><br>is new</div><div class=file><b>wiki/parts/Parts for 3D printed gearbox.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 1.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 10.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 11.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 12.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 13.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 14.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 15.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 16.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 17.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 18.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 19.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 2.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 20.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 21.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 22.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 23.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 24.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 25.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 26.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 27.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 28.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 29.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 3.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 30.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 4.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 5.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 6.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 7.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 8.md</b><br>is new</div><div class=file><b>wiki/parts/Relay 5V type 9.md</b><br>is new</div><div class=file><b>wiki/parts/Resistor 100k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 12</div></div><div class=file><b>wiki/parts/Resistor 100k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 12</div></div><div class=file><b>wiki/parts/Resistor 100k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 100k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 100k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 10k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 6</div></div><div class=file><b>wiki/parts/Resistor 10k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 6</div></div><div class=file><b>wiki/parts/Resistor 10k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 10k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 10k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 1k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 3</div></div><div class=file><b>wiki/parts/Resistor 1k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 3</div></div><div class=file><b>wiki/parts/Resistor 1k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 1k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 1k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 2.2k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 4</div></div><div class=file><b>wiki/parts/Resistor 2.2k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 4</div></div><div class=file><b>wiki/parts/Resistor 2.2k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 2.2k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 2.2k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 22k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 7</div></div><div class=file><b>wiki/parts/Resistor 22k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 7</div></div><div class=file><b>wiki/parts/Resistor 22k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 22k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 22k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 33k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 8</div></div><div class=file><b>wiki/parts/Resistor 33k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 8</div></div><div class=file><b>wiki/parts/Resistor 33k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 33k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 33k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 4.7k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 5</div></div><div class=file><b>wiki/parts/Resistor 4.7k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 5</div></div><div class=file><b>wiki/parts/Resistor 4.7k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 4.7k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 4.7k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 47k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 9</div></div><div class=file><b>wiki/parts/Resistor 47k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 9</div></div><div class=file><b>wiki/parts/Resistor 47k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 47k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 47k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 68k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 10</div></div><div class=file><b>wiki/parts/Resistor 68k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 10</div></div><div class=file><b>wiki/parts/Resistor 68k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 68k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 68k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
 <i>after</i> updated: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 82k.md</b><br>the property &quot;have&quot; was changed<div class=change><i>line 6</i>
 <i>before</i> have: 20
-<i>after</i> have: 11</div></div><div class=file><b>wiki/parts/Resistor 82k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
+<i>after</i> have: 11</div></div><div class=file><b>wiki/parts/Resistor 82k.md</b><br>the property &quot;projects&quot; was changed<div class=change><i>line 9</i>
+<i>before</i> projects:
+<i>after</i> projects: [[3D printed gearbox]]</div></div><div class=file><b>wiki/parts/Resistor 82k.md</b><br>the property &quot;counted&quot; was changed<div class=change><i>line 11</i>
 <i>before</i> counted: 2026-11-01
 <i>after</i> counted: 2026-12-31</div></div><div class=file><b>wiki/parts/Resistor 82k.md</b><br>&quot;updated&quot; was moved forward<div class=change><i>line 12</i>
 <i>before</i> updated: 2026-11-01
@@ -395,16 +435,16 @@ h3{font-size:16px;margin:16px 0 2px}table{border-collapse:collapse}td{padding:3p
 <h2 id=undo-later>It is taken back after you wrote more</h2>
 <p>The lines written by hand in 7 notes are still there.</p>
 <h2 id=odd>Odd names and odd notes</h2>
-<p>It ran through: 704 files, 2.1 seconds.</p>
+<p>It ran through: 704 files, 3.0 seconds.</p>
 <h2 id=empty>A vault that is nearly empty</h2>
-<p>It ran through: 63 files, 2.3 seconds.</p>
+<p>It ran through: 63 files, 2.1 seconds.</p>
 <h2 id=locked>A file is held open by another program</h2>
-<p>The file that was held open: wiki/parts/Test chip 19.md. The upgrade ended with the error number 1 (wiki/parts/Test chip 19.md could not be written: it is marked as read-only. Nothing was changed.).</p>
+<p>The file that was held open: wiki/parts/Test chip 37.md. The upgrade ended with the error number 1 (wiki/parts/Test chip 37.md could not be written: it is marked as read-only. Nothing was changed.).</p>
 <h2 id=stopped>It is stopped in the middle</h2>
 <p>After undo every file held what it held at the start.</p>
 <p>It was stopped before its end 8 times.</p>
 <h2 id=edited>You write in the notes while it runs</h2>
 <p>Tried at 12 different moments, in 5 notes. Every line written by hand is still there.</p>
 <h2 id=large>A large vault</h2>
-<p>It ran through: 5479 files, 2.3 seconds.</p>
+<p>It ran through: 5479 files, 3.2 seconds.</p>
 <h2>Not checked</h2><ul><li>The real vault. These were made-up ones.<li>Whether new text is true or useful. Read it yourself.<li>What plugins show, and the results of queries and .base views.<li>What is inside pictures, PDFs and other files, apart from whether they are the same file.<li>A power cut also loses what the disk had not written yet. The lab only stops the program.</ul></main></html>
