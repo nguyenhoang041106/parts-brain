@@ -99,8 +99,7 @@ def make_list(store, project, today, kicad=None, add=None, boards=None, take=Non
                 if target(link) not in map(target, line.part.projects):
                     line.part.projects.append(link)
         if [_as_text(r) for r in rows] != [_as_text(r) for r in _rows(own)]:
-            start, end = table_in(own.note.body) or (len(own.note.body), len(own.note.body))
-            own.note.body = own.note.body[:start] + _table(rows, store, own.note.end, _more(own)) + own.note.body[end:]
+            _put(own, rows, store)
     return _finish(store, own, works, today, lines)
 
 
@@ -128,13 +127,27 @@ def build(store, project, today):
     return plan
 
 
+def connect(store, works):
+    """A part that was only a name in a parts list until now gets the project."""
+    for one in store.lists:
+        for line in _lines(_rows(one), works, 1) if not one.built else ():
+            if line.part and not line.row.link and target(one.project) not in map(target, line.part.projects):
+                line.part.projects.append(one.project)
+
+
 def refresh(store, works, today):
-    """Brings “missing” and “to_check” in every parts list up to date. Gives the changes and what is new, in words."""
+    """Brings every parts list up to date: “missing”, “to_check”, and links to parts that are new. Gives the changes and what is new, in words."""
     changes, news = [], []
     lists = [PartsList(x.path, x.raw, Note(x.raw)) for x in store.lists]
     for one in lists:
         missing, to_check = _state(one, lists, works)
         before = as_list(one.note.get("missing"))
+        rows = _rows(one)
+        new = [line for line in _lines(rows, works, 1) if line.part and not line.row.link] if not one.built else []
+        for line in new:
+            line.row.link = line.part.stem
+        if new:
+            _put(one, rows, store)
         if _set_state(one, missing, to_check, today):
             changes.append((one.path, one.raw, one.note.data()))
         if missing != before:
@@ -181,8 +194,6 @@ def _finish(store, own, works, today, lines):
     changes = [(w.path, w.part and w.part.raw, new) for w in works if today and (new := new_bytes(w, today)) != (w.part and w.part.raw)]
     for one in lists if today else ():
         _set_state(one, *_state(one, lists, works), today)
-        if one is own and one.note.data() != one.raw and not new_note:
-            one.note.set("updated", Date(today))
         if one.note.data() != one.raw:
             changes.append((one.path, one.raw if one.raw else None, one.note.data()))
     base = f"{store.folder}/Missing parts.base"
@@ -211,7 +222,7 @@ def _state(one, lists, works):
 
 
 def _set_state(one, missing, to_check, today):
-    before = one.note.data()
+    before = one.raw
     for key, value in (("missing", missing), ("to_check", to_check)):
         if as_list(one.note.get(key)) != value:
             one.note.set(key, value)
@@ -246,7 +257,8 @@ def _lines(rows, works, boards):
         if row.need is None:
             say = f"“{row.written}” at “Need” is not a number"
         elif found.maybe:
-            have, say = None, f"is it {' or '.join(p.name for p in found.maybe)}?"
+            names = list(dict.fromkeys(p.name for p in found.maybe))
+            have, say = None, f"is it {' or '.join(names)}?" if len(names) == len(found.maybe) else "it has more than one note, put them together in one"
         elif part and part.have is None:
             say = "not counted yet"
         elif part:
@@ -260,13 +272,17 @@ def _lines(rows, works, boards):
 
 
 def _take(store, rows, works, name, part):
-    lines = [x for x in _lines(rows, works, 1) if fold(name) in (fold(x.name), fold(x.row.name), fold(x.row.label), fold(x.row.label.split(", ")[0]))]
+    ways = (lambda x: x.row.label, lambda x: x.name, lambda x: x.row.name, lambda x: x.row.label.split(", ")[0])
+    now = _lines(rows, works, 1)
+    lines = next(filter(None, ([x for x in now if fold(way(x)) == fold(name)] for way in ways)), [])
     if not lines:
         raise Problem(f"There is no line “{name}” in the parts list.")
     if part == NEW:
-        found = [Work(read_name(lines[0].row.name))]
-        found[0].have, found[0].path = 0, store.new_path(found[0].name)
-        works.append(found[0])
+        named = read_name(lines[0].row.name)
+        found = [w for w in works if w.named.key == named.key][:1] or [Work(named)]
+        if not found[0].path:
+            found[0].have, found[0].path = 0, store.new_path(named.name)
+            works.append(found[0])
     else:
         wanted = read_name(part)
         found = [w for w in works if w.named.key == wanted.key] or [w for w in works if fold(w.stem) == fold(part)]
@@ -315,6 +331,11 @@ def _rows(one):
     return rows
 
 
+def _put(one, rows, store):
+    start, end = table_in(one.note.body) or (len(one.note.body), len(one.note.body))
+    one.note.body = one.note.body[:start] + _table(rows, store, one.note.end, _more(one)) + one.note.body[end:]
+
+
 def _more(one):
     at = table_in(one.note.body)
     return [cell for cell in _cells(one.note.body[slice(*at)].splitlines()[0]) if cell not in HEAD] if at else []
@@ -334,4 +355,4 @@ def _table(rows, store, end, more=()):
 
 
 def _as_text(row):
-    return row.link or row.name, row.need, row.refs, row.label
+    return row.link or row.name, bool(row.link), row.need, row.refs, row.label

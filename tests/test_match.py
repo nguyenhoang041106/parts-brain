@@ -22,7 +22,8 @@ class Match(unittest.TestCase):
 
     def test_one_that_says_more(self):
         self.assertEqual(look("Resistor 10k", "Resistor 10k 1/4W", "Resistor 22k 1/4W"), "Resistor 10k 1/4W")
-        self.assertEqual(look("Resistor 10k", "Resistor 10k 1/4W", "Resistor 10k 1/2W"), ["Resistor 10k 1/4W", "Resistor 10k 1/2W"])
+        self.assertEqual(look("Resistor 10k", "Resistor 10k 1/4W", "Resistor 10k 1/2W"), ["Resistor 10k 1/2W", "Resistor 10k 1/4W"])
+        self.assertEqual(look("Resistor 10k", "Resistor 10k 1/2W", "Resistor 10k 1/4W"), ["Resistor 10k 1/2W", "Resistor 10k 1/4W"])
 
     def test_one_that_says_something_else(self):
         self.assertEqual(look("Capacitor 100uF 25V", "Capacitor 100uF 16V"), ["Capacitor 100uF 16V"])

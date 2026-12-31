@@ -17,25 +17,31 @@ class Match:
 
 def match(parts, row):
     """Each part has `named`, `name`, `stem` (its file) and `labels` (what it was chosen for before)."""
+    found = _match(parts, row)
+    found.maybe.sort(key=lambda p: (-SequenceMatcher(None, fold(p.name), fold(row.name)).ratio(), fold(p.name)))
+    found.maybe = found.maybe[:MOST]
+    return found
+
+
+def _match(parts, row):
     if row.link and (linked := [p for p in parts if fold(p.stem) == fold(row.link)]):
         return Match(linked[0])
     if row.label and (chosen := [p for p in parts if row.label in p.labels]):
-        return Match(chosen[0]) if len(chosen) == 1 else Match(maybe=chosen[:MOST])
+        return Match(chosen[0]) if len(chosen) == 1 else Match(maybe=chosen)
     want = read_name(row.name)
     if same := [p for p in parts if p.named.key == want.key]:
-        return Match(same[0]) if len(same) == 1 else Match(maybe=same[:MOST])
+        return Match(same[0]) if len(same) == 1 else Match(maybe=same)
     if not want.value:
         near = [p for p in parts if close(p.named, want) or _begins(p.named.words, want.words)]
-        near.sort(key=lambda p: -SequenceMatcher(None, fold(p.name), fold(row.name)).ratio())
-        return Match(maybe=near[:MOST])
+        return Match(maybe=near)
     alike = [p for p in parts if (p.named.kind, p.named.value) == (want.kind, want.value)]
     size = want.words & PACKAGES
     fits = [p for p in alike if not size or not p.named.words & PACKAGES or p.named.words & PACKAGES == size]
     sure = [p for p in fits if want.words <= p.named.words and p.named.words & PACKAGES == size]
     if len(sure) == 1:
         return Match(sure[0])
-    others = [p.name for p in alike if p not in fits]
-    return Match(maybe=(sure or fits)[:MOST], say=f"There is one of another size: {others[0]}." if others and not fits else "")
+    others = sorted((p.name for p in alike if p not in fits), key=fold)
+    return Match(maybe=sure or fits, say=f"There is one of another size: {others[0]}." if others and not fits else "")
 
 
 def _begins(a, b):

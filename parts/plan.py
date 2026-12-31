@@ -6,7 +6,7 @@ from difflib import get_close_matches
 
 from . import Problem
 from .names import close, fold
-from .project import refresh
+from .project import connect, refresh
 from .store import target
 from .table import TABLE
 from .work import Work, new_bytes
@@ -52,10 +52,12 @@ def make(store, lines, today):
             row.what, row.problem = "problem", str(e)
             problems.append(f"Line {line.number}: {e}")
         rows.append(row)
+    works = [*known.values(), *(Work(p.named, p) for p in store.parts if known[p.named.key].part is not p)]
+    connect(store, works)
     changes = [] if problems else _changes(store, known, today)
     new = sum(old is None for path, old, _ in changes if path.endswith(".md"))
     changed = sum(old is not None for _, old, _ in changes)
-    lists, news = refresh(store, list(known.values()), today) if changes else ([], [])
+    lists, news = refresh(store, works, today) if changes else ([], [])
     text = "\n".join(line.text for line in lines)
     mark = hashlib.sha256(text.encode()).hexdigest() if any(x.how in ("add", "use") for x in lines) else ""
     return Plan(rows, changes + lists, problems, mark, new, changed, news)

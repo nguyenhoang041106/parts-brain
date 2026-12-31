@@ -96,6 +96,15 @@ class Project(WithVault):
         self.assertIn("| [[LM358]] | 1 | U1 |", self.read(LIST))
         self.assertIn("1x LM358", look(Store(self.vault), "Line robot").missing)
 
+    def test_the_line_that_is_meant(self):
+        self.part("Resistor 10k", have=9)
+        self.part("Capacitor 100nF 0603", have=4)
+        text = "Reference,Value,Footprint\nJ1,100nF,R_0805_2012Metric\nC2,100nF,C_0603_1608Metric\nR1,10k,\nR2,10k,R_0805_2012Metric\n"
+        self.save(self.bom(text, take={"10k": "new", "10k, R_0805_2012Metric": "new"}, do=False))
+        self.assertEqual(Store(self.vault).trouble, [])
+        self.assertIn("| [[Resistor 10k]] | 1 | R1 |", self.read(LIST))
+        self.assertIn("| [[Resistor 10k 0805]] | 1 | R2 |", self.read(LIST))
+
     def test_one_of_another_size(self):
         self.part("Resistor 10k 0603", have=4)
         plan = self.bom("Reference,Value,Footprint\nR1,10k,R_0805_2012Metric\n")
@@ -124,6 +133,21 @@ class Project(WithVault):
         before = self.read(LIST)
         self.assertEqual(self.enter("5x LDR").news, [])
         self.assertEqual(self.read(LIST), before)
+
+    def test_a_part_that_is_new_is_linked_in_the_list(self):
+        self.bom()
+        plan = self.enter("2x LM358")
+        self.assertIn("| [[LM358]] | 1 | U1 |", self.read(LIST))
+        self.assertIn('projects:\n  - "[[Line robot]]"', self.read("wiki/parts/LM358.md"))
+        self.assertEqual(plan.new, 1)
+        self.assertEqual(self.bom(do=False).changes, [])
+
+    def test_the_same_part_twice_in_the_vault(self):
+        self.part("LM358", "a", have=1)
+        self.part("LM358", "b", have=1)
+        self.bom()
+        self.enter("5x LDR")
+        self.assertIn('"LM358: it has more than one note, put them together in one"', self.read(LIST))
 
     def test_two_projects_want_the_same(self):
         self.part("ESP32 DevKit", have=1)
