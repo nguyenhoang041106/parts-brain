@@ -5,6 +5,7 @@ import json
 import os
 import re
 import tkinter as tk
+import traceback
 import webbrowser
 from tkinter import filedialog, font, messagebox, ttk
 from urllib.parse import quote
@@ -63,6 +64,7 @@ class Window:
         ttk.Style(root).configure("Treeview", rowheight=int(font.nametofont("TkDefaultFont", root).metrics("linespace") * 1.4))
         root.minsize(int(900 * self.scale), int(560 * self.scale))
         root.protocol("WM_DELETE_WINDOW", self.close)
+        root.report_callback_exception = self.fault
         self.vault_name, self.said, self.place, self.words, self.project, self.boards, self.more, self.meant, self.size, self.skip = (tk.StringVar(root) for _ in range(10))
 
         top = ttk.Frame(root, padding=(12, 10, 12, 4))
@@ -186,10 +188,16 @@ class Window:
     # the vault
 
     def _load(self):
-        with contextlib.suppress(OSError, ValueError):
-            with open(self.settings_file, encoding="utf-8") as f:
-                found = json.load(f)
-            self.settings = found if isinstance(found, dict) else {}
+        try:
+            with open(self.settings_file, encoding="utf-8-sig") as f:
+                self.settings = json.load(f)
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError):
+            self.settings = None
+        self.damaged = not isinstance(self.settings, dict)
+        if self.damaged:
+            self.settings = {}
         if not isinstance(self.settings.get("labels"), dict):
             self.settings["labels"] = {}
         self.size.set(self.settings["labels"].get("size", "50x20"))
@@ -197,7 +205,7 @@ class Window:
         if self.settings.get("vault"):
             self._open(self.settings["vault"])
         else:
-            self.said.set("Choose the vault first. It is the folder that you open in Obsidian. For a first try, take a copy.")
+            self.said.set(("The file settings.json cannot be read, so it is left alone. In paths write / in place of \\. " if self.damaged else "") + "Choose the vault first. It is the folder that you open in Obsidian. For a first try, take a copy.")
         self.preview()
 
     def choose(self):
@@ -208,6 +216,8 @@ class Window:
                 self.said.set("The vault is open, but the program could not remember it for next time.")
 
     def _remember(self):
+        if self.damaged:
+            return False
         try:
             with open(self.settings_file, "w", encoding="utf-8") as f:
                 json.dump(self.settings, f, ensure_ascii=False, indent=1)
@@ -350,7 +360,7 @@ class Window:
         if self.setting:
             return
         text = self.boards.get()
-        self.boards_wanted = int(text) if text.isdigit() and 0 < int(text) < 10_000 else 0
+        self.boards_wanted = int(text) if text.isdecimal() and 0 < int(text) < 10_000 else 0
         self.show_project()
 
     def _project_plan(self):
@@ -498,7 +508,7 @@ class Window:
     def _labels(self, labels):
         size, more = self.size.get(), self.settings["labels"]
         try:
-            page = html(labels, Sheet(size, more.get("edge", "10x10"), more.get("gap", "0x0")), int(self.skip.get()) if self.skip.get().isdigit() else 0)
+            page = html(labels, Sheet(size, more.get("edge", "10x10"), more.get("gap", "0x0")), int(self.skip.get()) if self.skip.get().isdecimal() else 0)
             path = write(os.path.join(os.path.dirname(self.settings_file), "labels.html"), page, self.store.vault)
         except Problem as e:
             self.said.set(str(e))
@@ -507,6 +517,11 @@ class Window:
         self._remember()
         self.said.set(f"{many(len(labels), 'label')} opened in the browser. Print them there.")
         self._go(path)
+
+    def fault(self, kind, error, trace):
+        """Called for whatever nobody thought of. Without this the window would just do nothing."""
+        traceback.print_exception(kind, error, trace)
+        self.said.set(f"This did not work, because of a fault in the program ({kind.__name__}: {error}). The details are in the Shell of Thonny.")
 
     def _chosen(self):
         chosen = self.found.selection()
@@ -535,7 +550,8 @@ class Window:
             self.said.set(f"It could not be opened: {e.strerror}.")
 
     def close(self):
-        if self.text.get("1.0", "end").strip() and not messagebox.askyesno("Parts brain", "The list is not saved. Close anyway?", parent=self.root):
+        open_project = (self.kicad or self.added or self.taken) and self.needs_plan and self.needs_plan.changes
+        if (self.text.get("1.0", "end").strip() or open_project) and not messagebox.askyesno("Parts brain", "The list is not saved. Close anyway?", parent=self.root):
             return
         self.alive = False
         self.root.destroy()

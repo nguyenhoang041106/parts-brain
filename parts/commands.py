@@ -65,7 +65,7 @@ def _day(text):
 
 
 def _boards(text):
-    if not text.isdigit() or not 0 < int(text) < 10_000:
+    if not text.isdecimal() or not 0 < int(text) < 10_000:
         raise argparse.ArgumentTypeError(f"{text} is not a number of boards")
     return int(text)
 

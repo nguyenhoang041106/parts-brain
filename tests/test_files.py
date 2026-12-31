@@ -1,3 +1,4 @@
+import functools
 import json
 import os
 import subprocess
@@ -108,6 +109,60 @@ class Saving(WithVault):
         with mock.patch("os.replace", held), self.assertRaisesRegex(Problem, "Z.md.*another program.*Nothing was changed"):
             self.keep.save([*self.changes, ("wiki/parts/Z.md", b"z", b"zz")], DAY)
         self.assertEqual(self.everything(), before)
+
+    def test_a_note_that_windows_holds_for_a_moment(self):
+        real, path, tries = os.replace, os.path.join(self.vault, LDR), []
+
+        def held(a, b):
+            if b == path and len(tries) < 3:
+                tries.append(b)
+                raise PermissionError(13, "Access is denied")
+            real(a, b)
+        with mock.patch("os.replace", held):
+            self.keep.save(self.changes, DAY)
+        self.assertEqual((self.everything()[LDR], len(tries)), (NEW, 3))
+
+    def test_what_could_not_be_taken_back_can_be_tried_again(self):
+        self.write("wiki/parts/Z.md", "z")
+        before, real, path = self.everything(), os.replace, os.path.join(self.vault, "wiki", "parts", "Z.md")
+        self.keep.save([*self.changes, ("wiki/parts/Z.md", b"z", b"zz")], DAY, "mark")
+
+        def held(a, b):
+            if b == path:
+                raise PermissionError(13, "Access is denied")
+            real(a, b)
+        with mock.patch("os.replace", held), mock.patch("time.sleep"):
+            said = " ".join(self.keep.undo())
+        self.assertRegex(said, "Z.md could not be put back.*undo again")
+        self.assertEqual(self.everything(), {**before, "wiki/parts/Z.md": b"zz"})
+        self.assertIsNone(self.keep.entered("mark"))
+        self.assertEqual(self.keep.undo(), [])
+        self.assertEqual(self.everything(), before)
+
+    def test_a_scanner_that_holds_the_second_name(self):
+        """The text of one note must never land in another, if the file held.tmp cannot be taken away."""
+        self.write("wiki/parts/Z.md", "z")
+        before, remove, move = self.everything(), os.remove, os.replace
+        for blocked in [range(a, a + b) for a in (1, 2, 3, 4) for b in (1, 2, 3, 5, 6, 8, 11, 12, 16, 21, 9999)]:
+            count = []
+
+            def busy(path, *to, real):
+                if path.endswith("held.tmp") and os.path.exists(path):
+                    count.append(path)
+                    if len(count) in blocked:
+                        raise PermissionError(13, "Access is denied")
+                real(path, *to)
+            with self.subTest(blocked=blocked), mock.patch("os.remove", functools.partial(busy, real=remove)), \
+                    mock.patch("os.replace", functools.partial(busy, real=move)), mock.patch("time.sleep"):
+                try:
+                    self.keep.save([self.changes[0], ("wiki/parts/Z.md", b"z", b"zz"), self.changes[1]], DAY)
+                    self.assertEqual(self.everything(), {**before, LDR: NEW, "wiki/parts/NTC.md": b"new", "wiki/parts/Z.md": b"zz"})
+                except Problem:
+                    pass
+            Keep(self.vault).recover()
+            if self.everything() != before:
+                Keep(self.vault).undo()
+            self.assertEqual(self.everything(), before)
 
     def test_a_drive_without_second_names(self):
         with mock.patch("os.link", side_effect=OSError(1, "no")):

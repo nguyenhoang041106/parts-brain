@@ -2,6 +2,7 @@
 import re
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 from .names import PACKAGES, close, fold, read_name
 
@@ -32,7 +33,7 @@ def _match(parts, row):
     if same := [p for p in parts if p.named.key == want.key]:
         return Match(same[0]) if len(same) == 1 else Match(maybe=same)
     if not want.value:
-        near = [p for p in parts if close(p.named, want) or _begins(p.named.words, want.words)]
+        near = [p for p in parts if close(p.named, want) or _begins(p.named, want)]
         return Match(maybe=near)
     alike = [p for p in parts if (p.named.kind, p.named.value) == (want.kind, want.value)]
     size = want.words & PACKAGES
@@ -46,5 +47,9 @@ def _match(parts, row):
 
 def _begins(a, b):
     """“LM358” and “LM358N”: a type number that goes on."""
-    a, b = ([w for w in words if len(w) > 3 and re.search(r"[^\W\d_]", w) and re.search(r"\d\d", w)] for words in (a, b))
-    return any(x.startswith(y) or y.startswith(x) for x in a for y in b)
+    return any(x.startswith(y) or y.startswith(x) for x in _types(a) for y in _types(b))
+
+
+@lru_cache(20_000)
+def _types(named):
+    return [w for w in named.words if len(w) > 3 and re.search(r"[^\W\d_]", w) and re.search(r"\d\d", w)]

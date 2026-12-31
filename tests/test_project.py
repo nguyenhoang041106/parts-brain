@@ -1,6 +1,7 @@
 import unittest
+from unittest import mock
 
-from parts import Problem
+from parts import Problem, project
 from parts.bom import Row, read_bom
 from parts.entry import read_list
 from parts.files import Keep
@@ -156,6 +157,15 @@ class Project(WithVault):
         self.assertEqual(self.bom(text, "Trạm thời tiết").to_check, ["ESP32 DevKit: Line robot needs 1 too, together 1 too few"])
         self.assertIn("Trạm thời tiết needs 1 too", self.read(LIST))
 
+    def test_many_projects_are_looked_up_once(self):
+        """With twenty projects a preview must not take minutes."""
+        for n in range(6):
+            self.write(f"wiki/projects/Board {n}.md", "")
+            self.bom(project=f"Board {n}")
+        with mock.patch.object(project, "_lines", side_effect=project._lines) as lines:
+            make(Store(self.vault), read_list("5 10k resistor"), "2027-01-02")
+        self.assertLessEqual(lines.call_count, 12)
+
     def test_typed_lists(self):
         plan = make_list(Store(self.vault), "Line robot", "2026-12-31", add=typed(read_list("2x N20 motor\n10 10k resistor")))
         self.save(plan)
@@ -184,6 +194,15 @@ class Project(WithVault):
         for words in ("My own words.", "After it.", "| Battery | 1 |", "| 4 | R1, R2, R3, R4 |"):
             self.assertIn(words, text)
         self.assertNotIn("| 2 |", text)
+
+    def test_a_need_that_is_no_number_stays_as_it_is_written(self):
+        for odd in ("12345678", "two", "1.5"):
+            self.bom()
+            self.write(LIST, self.read(LIST).replace("| LM358 | 1 |", f"| LM358 | {odd} |"))
+            plan = make_list(Store(self.vault), "Line robot", "2026-12-31", boards=2)
+            self.assertIn(f"LM358: “{odd}” at “Need” is not a number", plan.to_check)
+            self.save(plan)
+            self.assertIn(f"| LM358 | {odd} |", self.read(LIST))
 
     def test_a_table_as_obsidian_formats_it(self):
         self.part("Relay 5V", "Relay 5V", have=1)

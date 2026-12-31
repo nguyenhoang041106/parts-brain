@@ -139,15 +139,15 @@ def refresh(store, works, today):
     """Brings every parts list up to date: “missing”, “to_check”, and links to parts that are new. Gives the changes and what is new, in words."""
     changes, news = [], []
     lists = [PartsList(x.path, x.raw, Note(x.raw)) for x in store.lists]
+    looked_up = _look_up(lists, works)
     for one in lists:
-        missing, to_check = _state(one, lists, works)
+        missing, to_check = _state(one, lists, looked_up)
         before = as_list(one.note.get("missing"))
-        rows = _rows(one)
-        new = [line for line in _lines(rows, works, 1) if line.part and not line.row.link] if not one.built else []
+        new = [line for line in looked_up.get(one.path, ()) if line.part and not line.row.link]
         for line in new:
             line.row.link = line.part.stem
         if new:
-            _put(one, rows, store)
+            _put(one, [line.row for line in looked_up[one.path]], store)
         if _set_state(one, missing, to_check, today):
             changes.append((one.path, one.raw, one.note.data()))
         if missing != before:
@@ -192,27 +192,33 @@ def _finish(store, own, works, today, lines):
         own.path = store.new_path(f"Parts for {_shown(own.project)}")
     lists = [own if x.path == own.path else PartsList(x.path, x.raw, Note(x.raw)) for x in store.lists] + ([own] if new_note else [])
     changes = [(w.path, w.part and w.part.raw, new) for w in works if today and (new := new_bytes(w, today)) != (w.part and w.part.raw)]
+    looked_up = _look_up(lists, works)
     for one in lists if today else ():
-        _set_state(one, *_state(one, lists, works), today)
+        _set_state(one, *_state(one, lists, looked_up), today)
         if one.note.data() != one.raw:
             changes.append((one.path, one.raw if one.raw else None, one.note.data()))
     base = f"{store.folder}/Missing parts.base"
     if new_note and not store.lists and not store.exists(base):
         changes.append((base, None, MISSING.replace("FOLDER", store.folder).encode()))
-    return ProjectPlan(_shown(own.project), _boards(own), own.built, lines, *_state(own, lists, works), changes)
+    return ProjectPlan(_shown(own.project), _boards(own), own.built, lines, *_state(own, lists, looked_up), changes)
 
 
-def _state(one, lists, works):
+def _look_up(lists, works):
+    """The lines of every list that is not built yet."""
+    return {x.path: _lines(_rows(x), works, _boards(x)) for x in lists if not x.built}
+
+
+def _state(one, lists, looked_up):
     """What is missing for one list, and what cannot be said."""
     if one.built:
         return [], []
-    lines = _lines(_rows(one), works, _boards(one))
+    lines = looked_up[one.path]
     to_check = [] if lines else ["the parts list is empty"]
     for line in lines:
         if line.say:
             to_check.append(f"{line.name}: {line.say}")
     own = _needs(lines)
-    others = {x.path: _needs(_lines(_rows(x), works, _boards(x))) for x in lists if x is not one and not x.built}
+    others = {path: _needs(found) for path, found in looked_up.items() if path != one.path}
     for path, (part, need) in own.items():
         too = [(_shown(x.project), others[x.path][path][1]) for x in lists if x.path in others and path in others[x.path]]
         short = need + sum(n for _, n in too) - (part.have or 0)
@@ -327,7 +333,7 @@ def _rows(one):
         linked = re.fullmatch(r"\[\[([^\[\]|#]+)(?:#[^\[\]|]*)?(?:\|([^\[\]]*))?\]\]", part)
         link = linked[1].rsplit("/", 1)[-1].strip() if linked else ""
         rows.append(Row(link or part, int(need) if re.fullmatch(r"\d{1,6}", need) else None, refs, label, link,
-                        "" if need.isdigit() else need, [cells[i] if i < len(cells) else "" for i in added]))
+                        "" if re.fullmatch(r"\d{1,6}", need) else need, [cells[i] if i < len(cells) else "" for i in added]))
     return rows
 
 

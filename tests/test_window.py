@@ -145,9 +145,34 @@ class Window(WithVault):
 
     def test_damaged_settings(self):
         with open(self.settings, "w") as f:
-            f.write("{")
+            f.write('{"vault": "C:\\Users"}')
         self.w = self.start()
-        self.assertIn("Choose", self.w.said.get())
+        self.assertIn("settings.json", self.w.said.get())
+        with mock.patch.object(window.filedialog, "askdirectory", return_value=self.vault):
+            self.w.choose()
+        self.assertIn("could not remember", self.w.said.get())
+        with open(self.settings) as f:  # what somebody wrote there by hand is not lost
+            self.assertIn("Users", f.read())
+
+    def test_settings_saved_by_an_old_notepad(self):
+        with open(self.settings, "w", encoding="utf-8-sig") as f:
+            json.dump({"vault": self.vault}, f)
+        self.assertEqual(self.start().vault_name.get(), self.vault)
+
+    def test_a_fault_in_the_program_is_told(self):
+        with mock.patch.object(window, "find", side_effect=RuntimeError("odd")), mock.patch("traceback.print_exception"):
+            self.w.words.set("x")
+            self.w.root.update()
+        self.assertIn("RuntimeError: odd", self.w.said.get())
+
+    def test_closing_with_a_project_that_is_not_saved(self):
+        self.open_bom()
+        self.answer = False
+        self.w.close()
+        self.assertTrue(self.w.alive)
+        self.w.save_project()
+        self.w.close()
+        self.assertFalse(self.w.alive)
 
     def test_closing_with_a_list_that_is_not_saved(self):
         self.type("1x LDR")

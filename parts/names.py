@@ -4,6 +4,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from decimal import Decimal
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 # The first kind that is found in a name wins, so “relay module” is a module. Without accents and capitals.
 KINDS = [
@@ -58,6 +59,7 @@ class Named:
     words: frozenset = field(compare=False)
 
 
+@lru_cache(100_000)  # the same names come again and again, for every line of every parts list
 def fold(text):
     text = unicodedata.normalize("NFKD", text.replace("Ω", "ohm").replace("Ω", "ohm").replace("µ", "u").replace("μ", "u"))
     return "".join(c for c in text if not unicodedata.combining(c)).casefold().replace("đ", "d")
@@ -134,6 +136,7 @@ def _value_in(words, unit, only_with_unit=False):
     return best
 
 
+@lru_cache(20_000)
 def read_name(text):
     """The part that a text means. Its name, read again, means the same part."""
     named = _read(text)
@@ -186,6 +189,7 @@ def _key_words(folded):
     return words
 
 
+@lru_cache(200_000)
 def close(a, b):
     """Two names that may mean the same part. Another number always means another part."""
     if a.value != b.value or (a.value and a.kind != b.kind):
@@ -194,4 +198,12 @@ def close(a, b):
     if small < large and (small or a.value):
         return True
     x, y = fold(a.name), fold(b.name)
-    return re.findall(r"\d+", x) == re.findall(r"\d+", y) and SequenceMatcher(None, x, y).ratio() >= 0.85
+    if _numbers(x) != _numbers(y):
+        return False
+    alike = SequenceMatcher(None, x, y)
+    return alike.real_quick_ratio() >= 0.85 and alike.quick_ratio() >= 0.85 and alike.ratio() >= 0.85
+
+
+@lru_cache(20_000)
+def _numbers(text):
+    return tuple(re.findall(r"\d+", text))

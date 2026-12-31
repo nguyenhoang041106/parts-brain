@@ -110,7 +110,7 @@ class Keep:
     # what is kept
 
     def _names(self):
-        return sorted(n for n in os.listdir(self.folder) if n.endswith(".json") and n[:-5].isdigit()) if os.path.isdir(self.folder) else []
+        return sorted(n for n in os.listdir(self.folder) if n.endswith(".json") and n[:-5].isdecimal()) if os.path.isdir(self.folder) else []
 
     def _records(self):
         for name in reversed(self._names()):
@@ -128,18 +128,25 @@ class Keep:
         path = os.path.join(self.folder, "record.tmp")
         try:
             _write(path, json.dumps(record, ensure_ascii=False).encode())
-            os.replace(path, os.path.join(self.folder, name))
+            _patiently(os.replace, path, os.path.join(self.folder, name))
         except OSError as e:
             raise Problem(f"The folder for undo, {self.folder}, cannot be used: {_why(e)}.") from None
 
     def _recover(self):
+        try:
+            return self._put_right()
+        except OSError as e:
+            raise Problem(f"The folder for undo, {self.folder}, cannot be used: {_why(e)}.") from None
+
+    def _put_right(self):
         said = []
         open_records = [(n, r) for n, r in self._records() if r["state"] in ("started", "taking back")]
         held = os.path.join(self.folder, "held.tmp")
         if (late := read(held)) is not None:
-            known = [_unpack(f[k]) for _, r in open_records for f in r["files"] for k in ("old", "new")]
+            last = self._last("done")
+            known = [_unpack(f[k]) for _, r in [*open_records, *([last] if last else [])] for f in r["files"] for k in ("old", "new")]
             if late not in known:
-                os.replace(held, os.path.join(self.folder, f"rescued {time.time_ns()}.md"))
+                _patiently(os.replace, held, os.path.join(self.folder, f"rescued {time.time_ns()}.md"))
                 said.append(f"A text that was saved in the very moment of the stop is kept in {self.folder}.")
         for name in ("held.tmp", "ready.tmp", "record.tmp"):
             _remove(os.path.join(self.folder, name))
@@ -150,18 +157,19 @@ class Keep:
         return said
 
     def _take_back(self, name, record):
-        said = []
+        said, left = [], []
         for file in reversed(record["files"]):
             try:
                 said += self._restore(file["path"], _unpack(file["old"]), _unpack(file["new"]), file["date"])
             except Changed:
                 said.append(f"{file['path']} was changed at this very moment, so it stays as it is.")
             except OSError as e:
-                said.append(f"{file['path']} could not be put back: {_why(e)}.")
+                said.append(f"{file['path']} could not be put back: {_why(e)}. When that is solved, undo again.")
+                left.insert(0, file)
         for folder in record["folders"]:
             with contextlib.suppress(OSError):
                 os.rmdir(self._full(folder))
-        record["state"] = "undone"
+        record.update({"state": "done", "files": left, "mark": ""} if left else {"state": "undone"})
         self._write_record(name, record)
         return said
 
@@ -217,6 +225,7 @@ class Keep:
         path, ready, held = self._full(path), os.path.join(self.folder, "ready.tmp"), os.path.join(self.folder, "held.tmp")
         if old is not None and os.path.exists(path) and not os.access(path, os.W_OK):
             raise PermissionError(errno.EACCES, "it is marked as read-only", path)
+        _remove(held)  # one that was left there would be taken for the text of this note
         try:
             if new is not None:
                 _write(ready, new)
@@ -230,22 +239,23 @@ class Keep:
             if read(path) != old:
                 raise Changed
             if new is None:
-                os.replace(path, held)
+                _patiently(os.replace, path, held)
             else:
                 with contextlib.suppress(OSError):  # a drive without second names
                     os.link(path, held)
-                os.replace(ready, path)
+                _patiently(os.replace, ready, path)
             time.sleep(0.03)
             late = read(held)
             if late is not None and late != old:
                 if new is None and os.path.exists(path):
-                    os.replace(held, os.path.join(self.folder, f"rescued {time.time_ns()}.md"))
+                    _patiently(os.replace, held, os.path.join(self.folder, f"rescued {time.time_ns()}.md"))
                 elif read(path) == new:
-                    os.replace(held, path)
+                    _patiently(os.replace, held, path)
                 raise Changed
         finally:
-            _remove(ready)
-            _remove(held)
+            for name in (ready, held):
+                with contextlib.suppress(OSError):
+                    _remove(name)
 
     def _create(self, ready, path, new):
         try:
@@ -288,4 +298,14 @@ def _write(path, data):
 
 def _remove(path):
     with contextlib.suppress(FileNotFoundError):
-        os.remove(path)
+        _patiently(os.remove, path)
+
+
+def _patiently(do, *paths):
+    """On Windows a file is often held for a moment: by Obsidian, OneDrive or a virus scanner."""
+    for _ in range(5):
+        try:
+            return do(*paths)
+        except PermissionError:
+            time.sleep(0.1)
+    return do(*paths)

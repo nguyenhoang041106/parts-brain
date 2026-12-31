@@ -35,7 +35,6 @@ class Part:
     def counted(self):
         return self.note.get("counted") or ""
 
-
     @property
     def stem(self):
         return _stem(self.path)
