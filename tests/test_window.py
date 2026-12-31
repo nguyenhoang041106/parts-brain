@@ -2,6 +2,7 @@ import json
 import os
 import unittest
 from unittest import mock
+from urllib.parse import quote
 
 try:
     import tkinter
@@ -127,7 +128,7 @@ class Window(WithVault):
         self.w.root.update()
         self.w.found.selection_set(self.w.found.get_children()[0])
         self.w.open_sheet()
-        self.assertTrue(self.opened[0].startswith("obsidian://open?path=") and self.opened[0].endswith("wiki%2Fparts%2FLDR.md"), self.opened)
+        self.assertTrue(self.opened[0].startswith("obsidian://open?path=") and self.opened[0].endswith(quote(os.path.join("wiki", "parts", "LDR.md"), safe="")), self.opened)
         self.assertEqual(self.opened[1:], ["https://example.com/l.pdf", "obsidian://open?vault=My%20vault&file=ntc.pdf"])
 
     def test_the_first_start_and_a_wrong_folder(self):

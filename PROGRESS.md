@@ -1,6 +1,6 @@
 # Progress
 
-All three batches are done: version 1.0.0, 31 December 2026.
+All three batches are done: version 1.0.0, 31 December 2026. Version 1.0.1, 1 January 2027: checked on Windows, tests corrected.
 
 - [x] Batch 1: part notes, quick entry, search, stock count, undo, window, commands. Tested in the vault test lab, see RESULT.md
 - [x] Batch 2: read a KiCad parts list, say what is missing for a project, what to buy, finished projects, printable labels. Tested the same way

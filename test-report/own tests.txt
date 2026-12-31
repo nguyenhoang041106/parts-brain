@@ -18,3 +18,15 @@ OK
 Ran 211 tests in 13.239s
 
 OK (skipped=1)
+
+== Windows test machine of GitHub, Python 3.10, 1 January 2027, version 1.0.1
+----------------------------------------------------------------------
+Ran 230 tests in 23.677s
+
+OK
+
+== Python 3.13 on Linux, version 1.0.1
+----------------------------------------------------------------------
+Ran 212 tests in 12.025s
+
+OK (skipped=2)

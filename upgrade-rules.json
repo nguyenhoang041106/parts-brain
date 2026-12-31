@@ -1,5 +1,5 @@
 {
-  "upgrade": "Parts brain 1.0.0",
+  "upgrade": "Parts brain 1.0.1",
   "may_add": ["wiki/parts/**", "parts/**"],
   "may_extend": ["wiki/parts/**", "parts/**"],
   "may_set_properties": ["have", "places", "projects", "datasheet", "counted", "kicad", "project", "boards", "built", "missing", "to_check"],

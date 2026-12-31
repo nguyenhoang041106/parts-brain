@@ -93,7 +93,9 @@ class Saving(WithVault):
         self.assertEqual(self.everything(), {**self.before, "wiki/parts/NTC.md": b"mine"})
 
     def test_a_read_only_note(self):
-        os.chmod(os.path.join(self.vault, LDR), 0o444)
+        path = os.path.join(self.vault, LDR)
+        os.chmod(path, 0o444)
+        self.addCleanup(os.chmod, path, 0o644)  # Windows does not delete a read-only file
         with mock.patch("os.access", return_value=False), self.assertRaisesRegex(Problem, "read-only"):
             self.keep.save(self.changes, DAY)
         self.assertEqual(self.everything(), self.before)
@@ -110,8 +112,16 @@ class Saving(WithVault):
             self.keep.save([*self.changes, ("wiki/parts/Z.md", b"z", b"zz")], DAY)
         self.assertEqual(self.everything(), before)
 
+    @unittest.skipUnless(os.name == "nt", "only Windows refuses this")
+    def test_a_note_that_is_really_held_open(self):
+        with open(os.path.join(self.vault, LDR), "rb"), self.assertRaisesRegex(Problem, "LDR.md.*another program.*Nothing was changed"):
+            self.keep.save(self.changes[::-1], DAY)
+        self.assertEqual(self.everything(), self.before)
+        self.keep.save(self.changes, DAY)
+        self.assertEqual(self.everything()[LDR], NEW)
+
     def test_a_note_that_windows_holds_for_a_moment(self):
-        real, path, tries = os.replace, os.path.join(self.vault, LDR), []
+        real, path, tries = os.replace, os.path.join(self.vault, *LDR.split("/")), []
 
         def held(a, b):
             if b == path and len(tries) < 3:
@@ -176,7 +186,7 @@ class Saving(WithVault):
         self.assertEqual(self.everything(), {**self.before, "wiki/parts/NTC.md": b"mine"})
 
     def test_a_late_save_is_not_lost(self):
-        real, path = os.replace, os.path.join(self.vault, LDR)
+        real, path = os.replace, os.path.join(self.vault, *LDR.split("/"))
 
         def late(a, b):
             if b == path and "ready" in a:

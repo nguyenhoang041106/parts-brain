@@ -1,7 +1,8 @@
 # Parts brain
 
-Version 1.0.0, 31 December 2026. **Try it on the made-up vault first, then on a copy of yours. Make a backup before you use it on
-the real vault.** It was tested on Linux with made-up vaults, not yet on Windows.
+Version 1.0.1, 1 January 2027. **Try it on the made-up vault first, then on a copy of yours. Make a backup before you use it on
+the real vault.** It was tested on Linux and on a Windows test machine of GitHub,
+with made-up vaults. Nobody has used it on a laptop yet.
 
 It keeps your electronic parts as notes in Obsidian: how many there are, where they lie, the datasheet, and the
 projects that use them. You type a short list, one part on each line. The program shows what it understood, and

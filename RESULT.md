@@ -1,4 +1,4 @@
-# Result: parts brain 1.0.0
+# Result: parts brain 1.0.1
 
 31 December 2026. All three parts are done. Try it on the made-up vault first, then on a copy, and only then on the real vault, after a backup.
 
@@ -26,7 +26,8 @@ way to install it on Windows alone (it needs Docker or a Linux server), and it h
 
 | Test | Result |
 |---|---|
-| Own tests | 229 of 229 pass on Python 3.12. On 3.10, 3.11 and 3.13 the 210 without the window pass |
+| Own tests on Windows | 230 of 230 pass on a Windows test machine of GitHub with Python 3.10, the version Thonny brings, window included. A note held open by another program was really met there |
+| Own tests on Linux | 229 of 229 pass on Python 3.12. On 3.10, 3.11 and 3.13 the 210 without the window pass |
 | Vault test lab 1.0.0, two made-up vaults, all 11 situations each | All fine, nothing to look at, no damage |
 | What was saved in those trials | A long list, a parts list from KiCad for two boards, and a purchase: 97 files |
 | Large vault of 5,479 files | 3.0 seconds for all three |
@@ -42,7 +43,7 @@ The reports are in `test-report`.
 
 ## Not tested
 
-- **Windows and Thonny.** Written for them, but run on Linux only. A note that another program holds was imitated, for a moment and for longer.
+- **Thonny and a real laptop.** The Windows tests ran on a test machine, not in Thonny and not on the laptop it is meant for.
 - **Obsidian.** The tables `Parts.base` and `Missing parts.base` follow the documentation, but were not opened. The views "By project" and "Not counted yet" depend on how Obsidian treats empty properties. The buttons that open a note or a datasheet were tried only up to the link.
 - **A file from a real KiCad.** The lists in the tests were written by hand after the documentation of KiCad.
 - **Labels in a real browser and on a real printer.** Print one sheet of plain paper first.
@@ -82,6 +83,11 @@ The reports are in `test-report`.
 - The column "Look at" was often outside the window.
 
 No second person has reviewed the code.
+
+## New in version 1.0.1
+
+The program is the same as 1.0.0. Four of its own tests assumed Linux and failed on Windows, for example because Windows does not delete a
+read-only file. They are corrected, and one test with a note that is really held open is new.
 
 ## Next
 
