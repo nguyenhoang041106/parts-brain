@@ -105,7 +105,7 @@ def many(n, word):
 def summary(plan):
     notes = [c for c in plan.changes if c[0].endswith(".md")]
     new = sum(old is None for _, old, _ in notes)
-    return f"{many(len(plan.rows), 'line')}: {many(new, 'new part')}, {many(len(notes) - new, 'changed part')}."
+    return f"{len(plan.rows)} {'entry' if len(plan.rows) == 1 else 'entries'}: {many(new, 'new part')}, {many(len(notes) - new, 'changed part')}."
 
 
 def amount(row):

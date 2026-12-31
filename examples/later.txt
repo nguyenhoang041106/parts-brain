@@ -1,0 +1,5 @@
+/// What a week of work looks like.
++100 10k resistor 1/4W
+-2 LED red 5mm
+-1 DHT22 sensor
+breadboard @Desk

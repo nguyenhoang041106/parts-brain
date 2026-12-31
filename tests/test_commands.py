@@ -39,7 +39,7 @@ class Commands(WithVault):
     def test_the_whole_way(self):
         before = self.everything()
         path = self.list("25 điện trở 10k @Hộp 1 #line robot\n+3 LDR")
-        self.assertIn("2 lines", self.run_it("save", self.vault, path, "--today", "2026-12-31"))
+        self.assertIn("2 entries", self.run_it("save", self.vault, path, "--today", "2026-12-31"))
         self.assertIn("counted: 2026-12-31", self.read("wiki/parts/Resistor 10k.md"))
         self.assertIn("Hộp 1", self.run_it("find", self.vault, "10k", "resistor"))
         self.assertIn("? Resistor 10k", self.run_it("sheet", self.vault, "hộp", "1"))

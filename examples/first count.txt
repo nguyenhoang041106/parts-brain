@@ -1,0 +1,19 @@
+/// A made-up first count. Copy it into the window, or type your own.
+
+@Box 1
+50 10k resistor 1/4W
+20x 1k, 4.7k, 22k resistor 1/4W
+30 điện trở 220 ohm 1/4W
+10 tụ 104
+5 470uF/25V capacitor
+12 LED red 5mm
+
+@Hộp 2
+2x ESP32 DevKit #Line robot #Trạm thời tiết
+1 L298N module #Line robot https://www.st.com/resource/en/datasheet/l298.pdf
+3 HC-SR04 #Line robot
+1x 5V relay module
+2 DHT22 sensor #Trạm thời tiết // one of them is slow
+
+@
+? breadboard
