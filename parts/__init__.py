@@ -1,5 +1,5 @@
 """Keeps the electronic parts of an Obsidian vault: one note for each part."""
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 class Problem(Exception):

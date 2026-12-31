@@ -57,6 +57,9 @@ class Labels(WithVault):
                         high += float(font) * 1.2
                 self.assertLessEqual(high, sheet.high - 1, (size, name))
 
+    def test_a_word_is_not_cut_in_two(self):
+        self.assertIn("<b>Breadboard</b>", html([("Breadboard", "", "Bàn")], Sheet("38.1x21.2")))
+
     def test_signs_with_a_meaning_in_html(self):
         text = html([("<b>x</b> & \"y\"", "", "")], Sheet())
         self.assertIn("&lt;b&gt;x&lt;/b&gt; &amp;", text)

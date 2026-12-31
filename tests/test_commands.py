@@ -62,6 +62,52 @@ class Commands(WithVault):
         self.assertIn("already", self.run_it("save", self.vault, path))
         self.assertIn("only 0", self.run_it("save", self.vault, path, "--again", code=1))
 
+    def test_a_project_from_the_first_list_to_the_board(self):
+        self.run_it("save", self.vault, self.list("2 10k resistor\n4 LM358N"))
+        bom = self.list("Reference,Value,Footprint,DNP\n\"R1,R2,R3\",10k,,\nU1,LM358,DIP-8,\nR9,1k,,DNP\n", "robot.csv")
+        before = self.everything()
+        said = self.run_it("need", self.vault, "line robot", bom)
+        for words in ("Resistor 10k", "need 3, have 2, missing 1", "is it LM358N?", "R9 1k: not to be placed", "Nothing was written", "--take"):
+            self.assertIn(words, said)
+        self.assertEqual(self.everything(), before)
+        self.run_it("need", self.vault, "line robot", bom, "--take", "LM358=LM358N", "--save")
+        self.assertIn("Line robot is missing 1x Resistor 10k.", self.run_it("need", self.vault))
+        buy = self.run_it("buy", self.vault)
+        self.assertEqual(buy, "+1x Resistor 10k #Line robot\n")
+        self.assertIn("Still missing", self.run_it("built", self.vault, "Line robot", code=1))
+        self.assertIn("nothing is missing any more", self.run_it("save", self.vault, self.list(buy)))
+        self.assertIn("already", self.run_it("need", self.vault, "Line robot", bom, "--save"))
+        self.assertIn("2 parts were taken out", self.run_it("built", self.vault, "Line robot"))
+        self.assertIn("\nhave: 3\n", self.read("wiki/parts/LM358N.md"))
+        self.assertIn("Line robot is built.", self.run_it("need", self.vault))
+        self.assertEqual(self.run_it("buy", self.vault, "Line robot"), "")
+        self.run_it("undo", self.vault)
+        self.assertIn("\nhave: 4\n", self.read("wiki/parts/LM358N.md"))
+
+    def test_a_typed_list_for_two_boards(self):
+        said = self.run_it("need", self.vault, "Line robot", self.list("2x N20 motor"), "--boards", "2", "--save")
+        self.assertIn("need 4, have 0, missing 4", said)
+        self.assertIn("1 new parts list", said)
+        self.assertIn("not a number", self.run_it("need", self.vault, "Line robot", "--boards", "two", code=2))
+        self.assertIn("0", self.run_it("need", self.vault, "Line robot", "--boards", "0", code=2))
+        self.assertIn("=", self.run_it("need", self.vault, "Line robot", "--take", "LM358", code=1))
+        self.assertIn("no parts list", self.run_it("need", self.vault, "Trạm thời tiết", code=1))
+
+    def test_labels(self):
+        self.run_it("save", self.vault, self.list("2 10k resistor @Box 1\n4 LDR"))
+        to = os.path.join(self.top, "labels.html")
+        self.assertIn("1 label", self.run_it("labels", self.vault, "@Box 1", "--to", to))
+        with open(to, encoding="utf-8") as f:
+            self.assertIn("<b>10k</b>", f.read())
+        self.assertIn("2 labels", self.run_it("labels", self.vault, "--to", to, "--size", "38.1x21.2", "--edge", "4.7x10.7", "--gap", "2.5x0", "--skip", "3"))
+        self.assertIn("1 label", self.run_it("labels", self.vault, "--places", "--to", to))
+        self.assertIn("nothing", self.run_it("labels", self.vault, "relay", "--to", to, code=1))
+        mine = self.list("mine", "mine.html")
+        self.assertIn("mine.html", self.run_it("labels", self.vault, "--to", mine, code=1))
+        with open(mine) as f:
+            self.assertEqual(f.read(), "mine")
+        self.assertIn("inside the vault", self.run_it("labels", self.vault, "--to", os.path.join(self.vault, "labels.html"), code=1))
+
     def test_problems(self):
         said = self.run_it("save", self.vault, self.list("5 LDR\n12 V relay"), code=1)
         self.assertIn("Line 2", said)
@@ -78,6 +124,14 @@ class Commands(WithVault):
         self.vault = os.path.join(self.top, "ex")
         self.assertIn("14 new parts", self.run_it("save", self.vault, os.path.join(ROOT, "examples", "first count.txt")))
         self.assertIn("4 changed parts", self.run_it("save", self.vault, os.path.join(ROOT, "examples", "later.txt")))
+
+    def test_the_example_from_kicad(self):
+        vault = os.path.join(self.top, "copy")
+        shutil.copytree(os.path.join(ROOT, "examples", "Made-up vault"), vault)
+        self.run_it("save", vault, os.path.join(ROOT, "examples", "first count.txt"))
+        said = self.run_it("need", vault, "Line robot", os.path.join(ROOT, "examples", "line robot from KiCad.csv"), "--save")
+        self.assertIn("Saved", said)
+        self.assertIn("is missing", said)
 
     def test_wrong_use(self):
         self.run_it("dance", code=2)

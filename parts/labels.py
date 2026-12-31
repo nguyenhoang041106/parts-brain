@@ -1,4 +1,5 @@
 """Labels to print from the browser: for parts, or for the boxes they lie in. A4, every size, also for sheets of stickers."""
+import os
 import re
 from html import escape
 
@@ -81,6 +82,23 @@ def html(labels, sheet, skip=0):
             "Try one sheet of plain paper first and hold it against the stickers.</header>\n" + "\n".join(pages) + "\n</body></html>\n")
 
 
+def write(path, page, vault):
+    """Writes the page. Never into the vault, and never over a file that is not such a page."""
+    path = os.path.abspath(path)
+    if os.path.normcase(os.path.realpath(path)).startswith(os.path.join(os.path.normcase(os.path.realpath(vault)), "")):
+        raise Problem("The page with the labels does not belong inside the vault. Choose another folder.")
+    try:
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                if MARK.encode() not in f.read(200):
+                    raise Problem(f"{path} is there already and is not a page with labels. Choose another name.")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(page)
+    except OSError as e:
+        raise Problem(f"{path} could not be written: {e.strerror}.") from None
+    return path
+
+
 def _label(label, spot, sheet):
     large, small, place = label
     wide, high = sheet.wide - 2.4, sheet.high - 1.6
@@ -95,20 +113,19 @@ def _label(label, spot, sheet):
 
 
 def _fit(text, wide, high, largest, bold=False):
-    """The largest letters with which the text fits, and its lines."""
-    size = largest
-    while True:
-        size = round(max(size, min(SMALLEST, high / LINE)), 2)
-        lines = _wrap(text, wide / size, bold)
-        room = max(1, int(high / (size * LINE) + 0.001))
-        if len(lines) <= room:
-            return size, lines
-        if size <= SMALLEST:
-            last = lines[room - 1]
-            while last and width(last + "…", bold) > wide / size:
-                last = last[:-1]
-            return size, [*lines[:room - 1], last + "…"]
-        size *= 0.94
+    """The largest letters with which the text fits, and its lines. A word is only cut in two if nothing else helps."""
+    smallest = min(SMALLEST, high / LINE)
+    for cut, least in ((False, max(smallest, largest * 0.45)), (True, smallest)):
+        size = max(largest, least)
+        while size >= least:
+            lines = _wrap(text, wide / size, bold)
+            if len(lines) <= max(1, int(high / (size * LINE) + 0.001)) and (cut or " ".join(lines) == " ".join(text.split())):
+                return round(size - 0.004, 2), lines
+            size *= 0.94
+    lines = _wrap(text, wide / smallest, bold)[:max(1, int(high / (smallest * LINE) + 0.001))]
+    while lines[-1] and width(lines[-1] + "…", bold) > wide / smallest:
+        lines[-1] = lines[-1][:-1]
+    return round(smallest - 0.004, 2), [*lines[:-1], lines[-1] + "…"]
 
 
 def _wrap(text, wide, bold):

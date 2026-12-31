@@ -36,7 +36,7 @@ def new_bytes(work, today):
         note = Note(b"")
         note.set("tags", ["part"])
         for key, value in (("part", work.name), ("kind", work.named.kind), ("have", work.have), ("places", work.places), ("projects", work.projects),
-                           ("datasheet", work.datasheet or None), ("counted", today if work.counted else None), ("updated", today)):
+                           ("datasheet", work.datasheet or None), ("counted", today if work.counted else None), ("updated", today), *([("kicad", work.labels)] if work.labels else [])):
             note.set(key, value)
         note.body = f"# {work.name}\n"
     else:

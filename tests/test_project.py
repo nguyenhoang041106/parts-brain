@@ -19,7 +19,7 @@ LIST = "wiki/parts/Parts for Line robot.md"
 
 class Project(WithVault):
     def bom(self, text=BOM, project="Line robot", take=None, boards=None, do=True):
-        plan = make_list(Store(self.vault), project, read_bom(text).rows, "2026-12-31", boards=boards, take=take or {}, kicad=True)
+        plan = make_list(Store(self.vault), project, "2026-12-31", kicad=read_bom(text).rows, boards=boards, take=take)
         if do:
             self.save(plan)
         return plan
@@ -52,6 +52,11 @@ class Project(WithVault):
         self.bom(boards=2)
         self.assertEqual(self.bom(do=False).changes, [])
 
+    def test_looking_twice_gives_the_same(self):
+        store = Store(self.vault)
+        plans = [make_list(store, "Line robot", "2026-12-31", kicad=read_bom(BOM).rows, take={"LM358": "new"}) for _ in range(2)]
+        self.assertEqual(plans[0].changes, plans[1].changes)
+
     def test_boards(self):
         self.part("Resistor 10k", have=5)
         self.assertEqual(self.lines(self.bom(boards=2))[0], ("Resistor 10k", 6, 5, 1))
@@ -83,10 +88,27 @@ class Project(WithVault):
         self.assertIn("LM358, DIP", self.read("wiki/parts/LM358P.md"))
         self.assertIn("| [[LM358P]] | 1 |", self.read(LIST))
 
+    def test_none_of_them(self):
+        self.part("LM358N", have=4)
+        self.save(self.bom(take={"LM358": "new"}, do=False))
+        self.assertIn("\nhave: 0\n", self.read("wiki/parts/LM358.md"))
+        self.assertIn('projects:\n  - "[[Line robot]]"', self.read("wiki/parts/LM358.md"))
+        self.assertIn("| [[LM358]] | 1 | U1 |", self.read(LIST))
+        self.assertIn("1x LM358", look(Store(self.vault), "Line robot").missing)
+
+    def test_one_of_another_size(self):
+        self.part("Resistor 10k 0603", have=4)
+        plan = self.bom("Reference,Value,Footprint\nR1,10k,R_0805_2012Metric\n")
+        self.assertEqual((plan.missing, plan.to_check), (["1x Resistor 10k 0805"], ["Resistor 10k 0805: There is one of another size: Resistor 10k 0603."]))
+
+    def test_kicad_and_typed_together(self):
+        self.save(make_list(Store(self.vault), "Line robot", "2026-12-31", kicad=read_bom(BOM).rows, add=typed(read_list("2x N20 motor"))))
+        self.assertEqual(len(look(Store(self.vault), "Line robot").lines), 4)
+
     def test_a_choice_without_a_new_file(self):
         self.part("LM358N", have=4)
         self.bom()
-        self.save(make_list(Store(self.vault), "Line robot", None, "2026-12-31", take={"LM358": "LM358N"}))
+        self.save(make_list(Store(self.vault), "Line robot", "2026-12-31", take={"LM358": "LM358N"}))
         self.assertIn("| [[LM358N]] | 1 | U1 |", self.read(LIST))
         self.assertNotIn("is it", self.read(LIST))
 
@@ -111,12 +133,12 @@ class Project(WithVault):
         self.assertIn("Trạm thời tiết needs 1 too", self.read(LIST))
 
     def test_typed_lists(self):
-        plan = make_list(Store(self.vault), "Line robot", typed(read_list("2x N20 motor\n10 10k resistor")), "2026-12-31")
+        plan = make_list(Store(self.vault), "Line robot", "2026-12-31", add=typed(read_list("2x N20 motor\n10 10k resistor")))
         self.save(plan)
         self.assertEqual([(r.name, r.need) for r in plan.lines], [("N20 motor", 2), ("Resistor 10k", 10)])
         self.bom()
         self.assertEqual([x.name for x in look(Store(self.vault), "Line robot").lines], ["N20 motor", "Resistor 10k", "Resistor 10k", "LM358", "Header 1x4"])
-        self.save(make_list(Store(self.vault), "Line robot", typed(read_list("3x N20 motor\n0x 10k resistor")), "2026-12-31"))
+        self.save(make_list(Store(self.vault), "Line robot", "2026-12-31", add=typed(read_list("3x N20 motor\n0x 10k resistor"))))
         self.assertEqual([(r.name, r.need) for r in look(Store(self.vault), "Line robot").lines], [("N20 motor", 3), ("Resistor 10k", 3), ("LM358", 1), ("Header 1x4", 1)])
         for text in ("? LDR", "+3 LDR", "LDR", "12 V relay"):
             with self.assertRaises(Problem, msg=text):
@@ -218,7 +240,7 @@ class Project(WithVault):
 
     def test_names_that_are_hard_to_write(self):
         rows = [Row("A | B", 1), Row("@odd #name", 2)]
-        plan = make_list(Store(self.vault), "Line robot", rows, "2026-12-31")
+        plan = make_list(Store(self.vault), "Line robot", "2026-12-31", add=rows)
         self.save(plan)
         self.assertEqual([x.name for x in look(Store(self.vault), "Line robot").lines], ["A | B", "@odd #name"])
         self.assertIn("/// ", to_buy(plan))

@@ -1,4 +1,4 @@
-"""The window: enter and count, find, undo."""
+"""The window: enter and count, projects, find, undo."""
 import contextlib
 import datetime
 import json
@@ -10,10 +10,12 @@ from tkinter import filedialog, font, messagebox, ttk
 from urllib.parse import quote
 
 from . import VERSION, Problem
-from .commands import amount, many, summary
+from .commands import amount, changed, many, standing, summary, text_of
 from .entry import read_list
 from .files import Keep
+from .labels import Sheet, for_parts, for_places, html, write
 from .plan import make
+from .project import NEW, build, make_list, read_needs, to_buy, typed
 from .search import find
 from .sheet import sheet
 from .store import Store
@@ -54,13 +56,14 @@ class Window:
         self.settings_file, self.settings = settings, {}
         self.store = self.keep = self.waiting = self.shown = None
         self.last_text, self.told, self.alive = "", None, True
+        self.needs_plan = None
         self.root = root = tk.Tk()
         root.title(f"Parts brain {VERSION}")
         self.scale = max(1, root.winfo_fpixels("1i") / 96)  # tables do not grow by themselves on a sharp screen
         ttk.Style(root).configure("Treeview", rowheight=int(font.nametofont("TkDefaultFont", root).metrics("linespace") * 1.4))
         root.minsize(int(900 * self.scale), int(560 * self.scale))
         root.protocol("WM_DELETE_WINDOW", self.close)
-        self.vault_name, self.said, self.place, self.words = (tk.StringVar(root) for _ in range(4))
+        self.vault_name, self.said, self.place, self.words, self.project, self.boards, self.more, self.meant, self.size, self.skip = (tk.StringVar(root) for _ in range(10))
 
         top = ttk.Frame(root, padding=(12, 10, 12, 4))
         top.pack(fill="x")
@@ -73,7 +76,9 @@ class Window:
         tabs = ttk.Notebook(root)
         tabs.pack(fill="both", expand=True, padx=12)
         self._enter_tab(tabs)
+        self._project_tab(tabs)
         self._find_tab(tabs)
+        self._forget()
         self._load()
 
     def _enter_tab(self, tabs):
@@ -102,6 +107,46 @@ class Window:
         self.table.tag_configure("hint", foreground="#7a5600")
         self.table.bind("<<TreeviewSelect>>", self._row_chosen)
 
+    def _project_tab(self, tabs):
+        tab = ttk.Frame(tabs, padding=10)
+        tabs.add(tab, text="Projects")
+        line = ttk.Frame(tab)
+        line.pack(fill="x", pady=(0, 8))
+        ttk.Label(line, text="Project:").pack(side="left")
+        self.project_box = ttk.Combobox(line, textvariable=self.project, width=28)
+        self.project_box.pack(side="left", padx=6)
+        for event in ("<<ComboboxSelected>>", "<Return>"):
+            self.project_box.bind(event, lambda _: self.project_chosen())
+        ttk.Button(line, text="Open a list from KiCad…", command=self.open_list).pack(side="left", padx=(0, 14))
+        ttk.Label(line, text="Boards:").pack(side="left")
+        ttk.Spinbox(line, textvariable=self.boards, from_=1, to=999, width=4).pack(side="left", padx=6)
+        self.boards.trace_add("write", lambda *_: self.boards_typed())
+        buttons = ttk.Frame(tab)
+        buttons.pack(side="bottom", fill="x", pady=(10, 0))
+        self.save_needs = ttk.Button(buttons, text="Save in the vault", command=self.save_project)
+        self.save_needs.pack(side="right")
+        ttk.Button(buttons, text="Undo last save", command=self.undo).pack(side="right", padx=8)
+        ttk.Button(buttons, text="Copy what to buy", command=self.buy).pack(side="left")
+        ttk.Button(buttons, text="It is built", command=self.built).pack(side="left", padx=8)
+        by_hand = ttk.Frame(tab)
+        by_hand.pack(side="bottom", fill="x", pady=(6, 0))
+        ttk.Label(by_hand, text="It also needs, for example 2x N20 motor:").pack(side="left")
+        entry = ttk.Entry(by_hand, textvariable=self.more, width=30)
+        entry.pack(side="left", padx=6)
+        entry.bind("<Return>", lambda _: self.add_need())
+        ttk.Button(by_hand, text="Add", command=self.add_need).pack(side="left")
+        choice = ttk.Frame(tab)
+        choice.pack(side="bottom", fill="x", pady=(8, 0))
+        ttk.Label(choice, text="The marked line is this part:").pack(side="left")
+        self.meant_box = ttk.Combobox(choice, textvariable=self.meant, state="readonly", width=40)
+        self.meant_box.pack(side="left", padx=6)
+        ttk.Button(choice, text="Take it", command=self.take).pack(side="left")
+        frame, self.needs = self._table(tab, {"part": ("Part", 210), "need": ("Need", 60), "have": ("Have", 60), "missing": ("Missing", 70), "board": ("On the board", 150), "say": ("Look at", 230)})
+        self.needs.tag_configure("missing", foreground="#a9341f")
+        self.needs.tag_configure("hint", foreground="#7a5600")
+        self.needs.bind("<<TreeviewSelect>>", self._line_chosen)
+        frame.pack(fill="both", expand=True)
+
     def _find_tab(self, tabs):
         tab = ttk.Frame(tabs, padding=10)
         tabs.add(tab, text="Find")
@@ -115,6 +160,13 @@ class Window:
         buttons.pack(side="bottom", fill="x", pady=(10, 0))
         ttk.Button(buttons, text="Open the note in Obsidian", command=self.open_note).pack(side="right")
         ttk.Button(buttons, text="Open the datasheet", command=self.open_sheet).pack(side="right", padx=8)
+        labels = ttk.Frame(tab)
+        labels.pack(side="bottom", fill="x", pady=(10, 0))
+        for text, do in (("Labels for these parts", self.print_labels), ("Labels for the places", self.print_places)):
+            ttk.Button(labels, text=text, command=do).pack(side="left", padx=(0, 8))
+        for text, words, width in (("Size in mm:", self.size, 10), ("Used up on the sheet:", self.skip, 4)):
+            ttk.Label(labels, text=text).pack(side="left", padx=(6, 4))
+            ttk.Entry(labels, textvariable=words, width=width).pack(side="left")
         frame, self.found = self._table(tab, {"part": ("Part", 260), "have": ("Have", 70), "place": ("Place", 170), "project": ("Project", 190), "counted": ("Counted", 100)})
         frame.pack(fill="both", expand=True)
         self.found.bind("<Double-1>", lambda _: self.open_note())
@@ -138,6 +190,10 @@ class Window:
             with open(self.settings_file, encoding="utf-8") as f:
                 found = json.load(f)
             self.settings = found if isinstance(found, dict) else {}
+        if not isinstance(self.settings.get("labels"), dict):
+            self.settings["labels"] = {}
+        self.size.set(self.settings["labels"].get("size", "50x20"))
+        self.skip.set("0")
         if self.settings.get("vault"):
             self._open(self.settings["vault"])
         else:
@@ -148,11 +204,16 @@ class Window:
         vault = filedialog.askdirectory(title="The folder that you open in Obsidian", mustexist=True, parent=self.root)
         if vault and self._open(vault):
             self.settings["vault"] = self.store.vault
-            try:
-                with open(self.settings_file, "w", encoding="utf-8") as f:
-                    json.dump(self.settings, f, ensure_ascii=False, indent=1)
-            except OSError:
+            if not self._remember():
                 self.said.set("The vault is open, but the program could not remember it for next time.")
+
+    def _remember(self):
+        try:
+            with open(self.settings_file, "w", encoding="utf-8") as f:
+                json.dump(self.settings, f, ensure_ascii=False, indent=1)
+            return True
+        except OSError:
+            return False
 
     def _open(self, vault):
         try:
@@ -162,6 +223,8 @@ class Window:
             self.said.set(str(e))
             return False
         self.store, self.keep = store, keep
+        self.project.set("")
+        self._forget()
         self.look()
         if said:
             self.said.set(" ".join(said))
@@ -172,6 +235,8 @@ class Window:
         self.store = Store(self.store.vault, self.settings.get("folder"))
         self.vault_name.set(self.store.vault)
         self.place_box["values"] = ["(everything)", *sorted(self.store.places.values(), key=str.casefold)]
+        self.project_box["values"] = self.store.projects()
+        self.show_project(quiet=True)
         counted = sum(p.have is not None for p in self.store.parts)
         self.said.set(" ".join([f"{many(len(self.store.parts), 'part')} in {self.store.folder}, {counted} counted.", *self.store.trouble]))
         self.search()
@@ -264,6 +329,156 @@ class Window:
         self.text.delete("1.0", "end")
         self.text.insert("1.0", sheet(self.store, None if place in ("", "(everything)") else place) or "")
 
+    # projects
+
+    def _forget(self):
+        """What was opened or chosen for a project, but not saved."""
+        self.kicad, self.added, self.taken, self.about = None, [], {}, []
+        self.boards_wanted = None
+        self._set_boards("1")
+
+    def _set_boards(self, text):
+        self.setting = True
+        self.boards.set(text)
+        self.setting = False
+
+    def project_chosen(self):
+        self._forget()
+        self.show_project()
+
+    def boards_typed(self):
+        if self.setting:
+            return
+        text = self.boards.get()
+        self.boards_wanted = int(text) if text.isdigit() and 0 < int(text) < 10_000 else 0
+        self.show_project()
+
+    def _project_plan(self):
+        if self.boards_wanted == 0:
+            raise Problem("Write at “Boards” how many you build, for example 1.")
+        return make_list(self.store, self.project.get(), str(datetime.date.today()), self.kicad, self.added or None, self.boards_wanted, self.taken)
+
+    def show_project(self, quiet=False):
+        self.needs.delete(*self.needs.get_children())
+        self.save_needs.state(["disabled"])
+        self.needs_plan, self.lines = None, {}
+        self.meant.set("")
+        self.meant_box["values"] = []
+        if not self.store or not self.project.get().strip():
+            return
+        try:
+            plan = self._project_plan()
+        except Problem as e:
+            if not quiet:
+                self.said.set(f"{e} Open one from KiCad, or add the parts by hand." if "no parts list" in str(e) else str(e))
+            return
+        self.needs_plan = plan
+        if not self.boards_wanted:
+            self._set_boards(str(plan.boards))
+        for line in plan.lines:
+            row = self.needs.insert("", "end", values=(line.name, line.need, "?" if line.have is None else line.have, line.missing or ("?" if line.have is None else 0), line.row.refs, line.say),
+                                    tags=("missing",) if line.missing else ("hint",) if line.say else ())
+            self.lines[row] = line
+        self.save_needs.state(["!disabled" if plan.changes else "disabled"])
+        if not quiet:
+            self.said.set(" ".join([standing(plan), *self.about, *(["Nothing is written until you press Save."] if plan.changes else [])]))
+
+    def open_list(self):
+        if not self.project.get().strip():
+            self.said.set("Choose the project first.")
+            return
+        path = filedialog.askopenfilename(title="A parts list from KiCad", filetypes=[("Parts lists", "*.csv *.tsv *.txt"), ("All files", "*.*")], parent=self.root)
+        if not path:
+            return
+        try:
+            needs, about = read_needs(text_of(path))
+        except Problem as e:
+            self.said.set(str(e))
+            return
+        self.kicad, self.about = needs.get("kicad", self.kicad), about
+        self.added += needs.get("add", [])
+        self.show_project()
+
+    def add_need(self):
+        if not self.project.get().strip():
+            self.said.set("Choose the project first.")
+            return
+        try:
+            self.added += typed(read_list(self.more.get()))
+        except Problem as e:
+            self.said.set(re.sub(r"^Line 1: ", "", str(e)))
+            return
+        self.more.set("")
+        self.show_project()
+
+    def _line_chosen(self, _):
+        chosen = self.needs.selection()
+        line = chosen and self.lines.get(chosen[0])
+        if not line:
+            return
+        others = sorted({p.name for p in self.store.parts} - {p.name for p in line.maybe}, key=str.casefold)
+        self.new_part = f"none of these: {line.name} is a part I do not have yet"
+        self.meant_box["values"] = [*(p.name for p in line.maybe), *others, *([] if line.part else [self.new_part])]
+        self.meant.set(line.part.name if line.part else line.maybe[0].name if line.maybe else "")
+        if line.say:
+            self.said.set(f"{line.name}: {line.say}")
+
+    def take(self):
+        chosen = self.needs.selection()
+        if not chosen or not self.meant.get():
+            self.said.set("Choose a line in the table first, and then the part that it means.")
+            return
+        line = self.lines[chosen[0]]
+        self.taken[line.row.label or line.row.name] = NEW if self.meant.get() == self.new_part else self.meant.get()
+        self.show_project()
+
+    def save_project(self):
+        before = self.needs_plan
+        try:
+            self.look()
+            plan = self.needs_plan
+            if not plan or not plan.changes:
+                self.show_project()
+                return
+            if before is None or before.changes != plan.changes:
+                self.said.set("The vault has changed since the preview. Please look again, then press Save.")
+                return
+            self.keep.save(plan.changes, str(datetime.date.today()))
+        except Problem as e:
+            self.said.set(str(e))
+            return
+        self._saved(f"Saved in {self.store.folder}: {changed(plan)} {standing(plan)}")
+
+    def _saved(self, said):
+        self.last_text = ""
+        self._forget()
+        self.look()
+        self.said.set(said)
+
+    def buy(self):
+        text = to_buy(self.needs_plan) if self.needs_plan else ""
+        if not text:
+            self.said.set("There is nothing to buy for this project." if self.needs_plan else "Choose a project with a parts list first.")
+            return
+        self.root.clipboard_clear()
+        self.root.clipboard_append(text)
+        self.said.set(f"{many(len(text.splitlines()), 'line')} copied. Paste them where you keep your shopping list. When the parts are there, paste the same lines under “Enter and count”.")
+
+    def built(self):
+        if not self.needs_plan or self.needs_plan.changes:
+            self.said.set("Save this list first." if self.needs_plan else "Choose a project with a parts list first.")
+            return
+        try:
+            self.look()
+            plan = build(self.store, self.project.get(), str(datetime.date.today()))
+            if not messagebox.askyesno("Parts brain", f"Take the parts for {many(plan.boards, 'board')} of {plan.project} out of the counts?", parent=self.root):
+                return
+            self.keep.save(plan.changes, str(datetime.date.today()))
+        except Problem as e:
+            self.said.set(str(e))
+            return
+        self._saved(" ".join([f"{plan.project} is built, and its parts are taken out of the counts.", *plan.hints]))
+
     # find
 
     def search(self):
@@ -273,6 +488,25 @@ class Window:
             projects = ", ".join(re.sub(r"[\[\]]|^\[\[.*\|", "", p) for p in part.projects)
             row = self.found.insert("", "end", values=(part.name, "?" if part.have is None else part.have, ", ".join(part.places), projects, part.counted))
             self.hits[row] = part
+
+    def print_labels(self):
+        self._labels(for_parts(self.hits.values()))
+
+    def print_places(self):
+        self._labels(for_places(self.store) if self.store else [])
+
+    def _labels(self, labels):
+        size, more = self.size.get(), self.settings["labels"]
+        try:
+            page = html(labels, Sheet(size, more.get("edge", "10x10"), more.get("gap", "0x0")), int(self.skip.get()) if self.skip.get().isdigit() else 0)
+            path = write(os.path.join(os.path.dirname(self.settings_file), "labels.html"), page, self.store.vault)
+        except Problem as e:
+            self.said.set(str(e))
+            return
+        more["size"] = size
+        self._remember()
+        self.said.set(f"{many(len(labels), 'label')} opened in the browser. Print them there.")
+        self._go(path)
 
     def _chosen(self):
         chosen = self.found.selection()

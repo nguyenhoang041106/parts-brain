@@ -158,6 +158,111 @@ class Window(WithVault):
         self.w.close()
         self.assertFalse(self.w.alive)
 
+    def bom(self, text='Reference,Value,Footprint\n"R1,R2,R3",10k,\nU1,LM358,DIP-8\n'):
+        path = os.path.join(self.top, "robot.csv")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return path
+
+    def open_bom(self, *text, project="Line robot"):
+        self.w.project.set(project)
+        self.w.project_chosen()
+        with mock.patch.object(window.filedialog, "askopenfilename", lambda **k: self.bom(*text)):
+            self.w.open_list()
+        self.w.root.update()
+
+    def test_a_project(self):
+        self.part("Resistor 10k", have=2)
+        self.part("LM358N", have=4)
+        self.w.look()
+        before = self.everything()
+        self.assertEqual(list(self.w.project_box["values"]), ["Line robot", "Trạm thời tiết"])
+        self.open_bom()
+        self.assertEqual(self.rows(self.w.needs)[0], ("Resistor 10k", "3", "2", "1", "R1, R2, R3", ""))
+        self.assertIn("is it LM358N?", self.rows(self.w.needs)[1][5])
+        self.assertEqual(self.everything(), before)
+        self.assertIn("Nothing is written", self.w.said.get())
+        self.w.needs.selection_set(self.w.needs.get_children()[1])
+        self.w.root.update()
+        self.assertEqual(self.w.meant.get(), "LM358N")
+        self.w.take()
+        self.assertEqual(self.rows(self.w.needs)[1], ("LM358N", "1", "4", "0", "U1", ""))
+        self.w.boards.set("2")
+        self.w.root.update()
+        self.assertEqual(self.rows(self.w.needs)[0][1:4], ("6", "2", "4"))
+        self.w.more.set("2x N20 motor")
+        self.w.add_need()
+        self.assertEqual(self.rows(self.w.needs)[2][:4], ("N20 motor", "4", "0", "4"))
+        self.w.save_project()
+        self.assertIn("Saved", self.w.said.get())
+        self.assertIn("boards: 2", self.read("wiki/parts/Parts for Line robot.md"))
+        self.w.buy()
+        self.assertEqual(self.w.root.clipboard_get(), "+4x Resistor 10k #Line robot\n+4x N20 motor #Line robot\n")
+        self.w.built()
+        self.assertIn("Still missing", self.w.said.get())
+        self.type(self.w.root.clipboard_get())
+        self.assertIn("nothing is missing", self.w.said.get())
+        self.w.save()
+        self.w.built()
+        self.assertIn("built", self.w.said.get())
+        self.assertIn("\nhave: 0\n", self.read("wiki/parts/Resistor 10k.md"))
+        for _ in range(3):
+            self.w.undo()
+        self.assertEqual(self.everything(), before)
+
+    def test_none_of_them_is_the_part(self):
+        self.part("LM358N", have=4)
+        self.w.look()
+        self.open_bom()
+        self.w.needs.selection_set(self.w.needs.get_children()[1])
+        self.w.root.update()
+        self.w.meant.set(self.w.meant_box["values"][-1])
+        self.w.take()
+        self.w.save_project()
+        self.assertIn("\nhave: 0\n", self.read("wiki/parts/LM358.md"))
+
+    def test_another_project_drops_what_was_opened(self):
+        self.open_bom()
+        self.w.project.set("Trạm thời tiết")
+        self.w.project_chosen()
+        self.assertEqual(self.rows(self.w.needs), [])
+        self.assertIn("no parts list", self.w.said.get())
+
+    def test_problems_with_projects(self):
+        self.w.open_list()
+        self.assertIn("Choose the project", self.w.said.get())
+        self.open_bom("not a list at all, really\n")
+        self.assertIn("Line 1", self.w.said.get())
+        self.w.boards.set("many")
+        self.w.more.set("2x LDR")
+        self.w.add_need()
+        self.assertIn("Boards", self.w.said.get())
+        self.w.boards.set("1")
+        self.w.root.update()
+        self.assertEqual(len(self.rows(self.w.needs)), 1)
+        self.w.take()
+        self.assertIn("Choose a line", self.w.said.get())
+        self.w.project.set("Nothing like it")
+        self.w.project_chosen()
+        self.assertIn("Nothing like it", self.w.said.get())
+        for do in (self.w.save_project, self.w.buy, self.w.built):
+            do()
+
+    def test_labels(self):
+        self.part("Resistor 10k", places=["Box 1"])
+        self.w.look()
+        self.w.words.set("10k")
+        self.w.print_labels()
+        self.assertEqual(self.opened, [os.path.join(self.top, "labels.html")])
+        with open(self.opened[0], encoding="utf-8") as f:
+            self.assertIn("<b>10k</b>", f.read())
+        self.w.size.set("38x20")
+        self.w.print_places()
+        with open(self.settings, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["labels"]["size"], "38x20")
+        self.w.size.set("wide")
+        self.w.print_labels()
+        self.assertIn("50x20", self.w.said.get())
 
 if __name__ == "__main__":
     unittest.main()

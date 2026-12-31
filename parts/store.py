@@ -146,7 +146,14 @@ class Store:
                 raise Problem(f"“{name}” fits more than one note: {', '.join(sorted(_stem(n) for n in found)[:5])}. Write more of the name.")
         names = {fold(_stem(n)): _stem(n) for n in own}
         near = [names[k] for k in get_close_matches(wanted, names, 3, 0.6)]
-        raise Problem(f"There is no project note “{name}”." + (f" Is it {' or '.join(f'“{n}”' for n in near)}?" if near else " Make the note first, or leave the # away."))
+        raise Problem(f"There is no project note “{name}”." + (f" Is it {' or '.join(f'“{n}”' for n in near)}?" if near else " Make that note first."))
+
+    def projects(self):
+        """The names to choose from: every note in a folder “projects”, and what has a parts list."""
+        names = {fold(_stem(n)): _stem(n) for n in self.notes if any(fold(f) == "projects" for f in n.split("/")[:-1])}
+        for one in self.lists:
+            names.setdefault(target(one.project), re.sub(r"[\[\]]", "", one.project).rsplit("|", 1)[-1].rsplit("/", 1)[-1])
+        return sorted(names.values(), key=fold)
 
     def link(self, path):
         stem = _stem(path)

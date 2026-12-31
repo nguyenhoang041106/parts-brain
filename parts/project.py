@@ -1,9 +1,10 @@
 """What a project needs, and what of it is missing. One note for each project, with a table that can be changed by hand."""
 import re
-from dataclasses import dataclass, field
+from copy import copy
+from dataclasses import dataclass, field, replace
 
 from . import Problem
-from .bom import Row
+from .bom import Row, read_bom
 from .entry import read_list
 from .match import match
 from .names import fold, read_name
@@ -12,6 +13,7 @@ from .store import PartsList, as_list, target
 from .table import MISSING
 from .work import Work, new_bytes
 
+NEW = "new"
 HEAD = ["Part", "Need", "On the board", "KiCad"]
 
 
@@ -48,19 +50,28 @@ def typed(lines):
     return [Row(line.part.name, line.amount) for line in lines]
 
 
+def read_needs(text):
+    """The needs in a file, from KiCad or typed: what make_list takes, and what there is to say about it."""
+    if bom := read_bom(text):
+        return {"kicad": bom.rows}, [*bom.hints, *(f"Left out: {x}." for x in bom.left_out)]
+    return {"add": typed(read_list(text))}, []
+
+
 def look(store, project):
     """How a project stands, from its note. Works out no changes but those that make the note true again."""
-    return make_list(store, project, None, None)
+    return make_list(store, project, None)
 
 
-def make_list(store, project, rows, today, boards=None, take=None, kicad=False):
-    """The parts list of a project with its new rows. Rows from KiCad take the place of those that came from KiCad, typed ones are added.
+def make_list(store, project, today, kicad=None, add=None, boards=None, take=None):
+    """The parts list of a project with new rows: those from KiCad take the place of the ones that came from KiCad before, typed ones are added.
 
-    `take` says which part of the vault is meant by a line: {name in the list: name of the part}.
+    `take` says which part of the vault is meant by a line: {name in the list: name of the part, or NEW if none of them is}.
     """
+    store = copy(store)
+    store.taken = set(store.taken)
     link, own = _own(store, project)
     if own is None:
-        if rows is None:
+        if kicad is None and add is None:
             raise Problem(f"There is no parts list for “{_shown(link)}” yet.")
         note = Note(b"")
         for key, value in (("tags", ["parts-list"]), ("project", link), ("boards", 1), ("built", Date("false")), ("missing", []), ("to_check", []),
@@ -72,16 +83,14 @@ def make_list(store, project, rows, today, boards=None, take=None, kicad=False):
         own = PartsList(own.path, own.raw, Note(own.raw))
     works = [Work(p.named, p) for p in store.parts]
     old = _rows(own)
-    if rows is not None:
-        rows = [*(r for r in old if not (r.refs or r.label)), *rows] if kicad else _added(old, rows)
-    else:
-        rows = old
+    rows = old if kicad is None else [*(r for r in old if not (r.refs or r.label)), *map(replace, kicad)]
+    rows = _added(rows, map(replace, add or ()))
     for row in rows:
         row.more = row.more or next((r.more for r in old if (r.label or r.name) == (row.label or row.name)), [])
     if boards is not None and boards != _boards(own):
         own.note.set("boards", boards)
     for name, part in (take or {}).items():
-        _take(rows, works, name, part)
+        _take(store, rows, works, name, part)
     lines = _lines(rows, works, _boards(own))
     if today:
         for line in lines:
@@ -169,7 +178,7 @@ def _finish(store, own, works, today, lines):
     if new_note:
         own.path = store.new_path(f"Parts for {_shown(own.project)}")
     lists = [own if x.path == own.path else PartsList(x.path, x.raw, Note(x.raw)) for x in store.lists] + ([own] if new_note else [])
-    changes = [(w.path, w.part.raw, new) for w in works if today and (new := new_bytes(w, today)) != w.part.raw]
+    changes = [(w.path, w.part and w.part.raw, new) for w in works if today and (new := new_bytes(w, today)) != (w.part and w.part.raw)]
     for one in lists if today else ():
         _set_state(one, *_state(one, lists, works), today)
         if one is own and one.note.data() != one.raw and not new_note:
@@ -245,27 +254,32 @@ def _lines(rows, works, boards):
             taken[part.path] = taken.get(part.path, 0) + need
             missing = max(0, need - left)
         else:
-            missing = need
+            missing, say = need, found.say
         lines.append(Line(row, part, name, need, have, missing, found.maybe, say))
     return lines
 
 
-def _take(rows, works, name, part):
-    wanted = read_name(part)
-    found = [w for w in works if w.named.key == wanted.key] or [w for w in works if fold(w.stem) == fold(part)]
-    if len(found) != 1:
-        raise Problem(f"There is no part “{part}”." if not found else f"“{part}” is there more than once.")
+def _take(store, rows, works, name, part):
     lines = [x for x in _lines(rows, works, 1) if fold(name) in (fold(x.name), fold(x.row.name), fold(x.row.label), fold(x.row.label.split(", ")[0]))]
     if not lines:
         raise Problem(f"There is no line “{name}” in the parts list.")
+    if part == NEW:
+        found = [Work(read_name(lines[0].row.name))]
+        found[0].have, found[0].path = 0, store.new_path(found[0].name)
+        works.append(found[0])
+    else:
+        wanted = read_name(part)
+        found = [w for w in works if w.named.key == wanted.key] or [w for w in works if fold(w.stem) == fold(part)]
+        if len(found) != 1:
+            raise Problem(f"There is no part “{part}”." if not found else f"“{part}” is there more than once.")
     for line in lines:
-        line.row.link = found[0].stem
-        if line.row.label:
+        line.row.link, label = found[0].stem, line.row.label
+        if label:
             for work in works:
-                if work is not found[0] and line.row.label in work.labels:
-                    work.labels.remove(line.row.label)
-            if line.row.label not in found[0].labels:
-                found[0].labels.append(line.row.label)
+                if work is not found[0] and label in work.labels:
+                    work.labels.remove(label)
+            if label not in found[0].labels:
+                found[0].labels.append(label)
 
 
 def _added(old, new):
@@ -315,7 +329,7 @@ def _table(rows, store, end, more=()):
     lines = [[*HEAD, *more], ["---"] * (len(HEAD) + len(more))]
     for row in rows:
         path = next((p.path for p in store.parts if p.stem == row.link), "") if row.link else ""
-        lines.append([store.link(path) if path else row.name, row.written if row.need is None else str(row.need), row.refs, row.label, *(row.more or [""] * len(more))])
+        lines.append([store.link(path) if path else f"[[{row.link}]]" if row.link else row.name, row.written if row.need is None else str(row.need), row.refs, row.label, *(row.more or [""] * len(more))])
     return end.join("|" + "|".join(c if c == "---" else f" {c.replace('|', chr(92) + '|')} " for c in cells) + "|" for cells in lines)
 
 
