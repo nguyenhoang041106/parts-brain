@@ -6,7 +6,7 @@ import os
 import re
 import tkinter as tk
 import webbrowser
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, font, messagebox, ttk
 from urllib.parse import quote
 
 from . import VERSION, Problem
@@ -56,7 +56,9 @@ class Window:
         self.last_text, self.told, self.alive = "", None, True
         self.root = root = tk.Tk()
         root.title(f"Parts brain {VERSION}")
-        root.minsize(900, 560)
+        self.scale = max(1, root.winfo_fpixels("1i") / 96)  # tables do not grow by themselves on a sharp screen
+        ttk.Style(root).configure("Treeview", rowheight=int(font.nametofont("TkDefaultFont", root).metrics("linespace") * 1.4))
+        root.minsize(int(900 * self.scale), int(560 * self.scale))
         root.protocol("WM_DELETE_WINDOW", self.close)
         self.vault_name, self.said, self.place, self.words = (tk.StringVar(root) for _ in range(4))
 
@@ -124,7 +126,7 @@ class Window:
         table.configure(yscrollcommand=bar.set)
         for name, (title, width) in columns.items():
             table.heading(name, text=title, anchor="w")
-            table.column(name, width=width, minwidth=40, stretch=name in ("part", "place", "say", "project"))
+            table.column(name, width=int(width * self.scale), minwidth=40, stretch=name in ("part", "place", "say", "project"))
         bar.pack(side="right", fill="y")
         table.pack(fill="both", expand=True)
         return frame, table

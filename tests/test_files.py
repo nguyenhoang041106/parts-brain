@@ -97,6 +97,18 @@ class Saving(WithVault):
             self.keep.save(self.changes, DAY)
         self.assertEqual(self.everything(), self.before)
 
+    def test_a_note_that_windows_holds(self):
+        self.write("wiki/parts/Z.md", "z")
+        before, real, path = self.everything(), os.replace, os.path.join(self.vault, "wiki", "parts", "Z.md")
+
+        def held(a, b):
+            if b == path:
+                raise PermissionError(13, "Access is denied")
+            real(a, b)
+        with mock.patch("os.replace", held), self.assertRaisesRegex(Problem, "Z.md.*another program.*Nothing was changed"):
+            self.keep.save([*self.changes, ("wiki/parts/Z.md", b"z", b"zz")], DAY)
+        self.assertEqual(self.everything(), before)
+
     def test_a_drive_without_second_names(self):
         with mock.patch("os.link", side_effect=OSError(1, "no")):
             self.keep.save(self.changes, DAY)

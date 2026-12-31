@@ -1,6 +1,7 @@
 import contextlib
 import io
 import os
+import shutil
 import subprocess
 import sys
 import unittest
@@ -71,6 +72,12 @@ class Commands(WithVault):
         self.run_it("check", self.top, self.list("1x LDR"), code=1)
         self.run_it("find", self.vault, "x", code=1)
         self.run_it("sheet", self.vault, "Box 7", code=1)
+
+    def test_the_examples(self):
+        shutil.copytree(os.path.join(ROOT, "examples", "Made-up vault"), os.path.join(self.top, "ex"))
+        self.vault = os.path.join(self.top, "ex")
+        self.assertIn("14 new parts", self.run_it("save", self.vault, os.path.join(ROOT, "examples", "first count.txt")))
+        self.assertIn("4 changed parts", self.run_it("save", self.vault, os.path.join(ROOT, "examples", "later.txt")))
 
     def test_wrong_use(self):
         self.run_it("dance", code=2)
