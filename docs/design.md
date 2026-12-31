@@ -18,9 +18,14 @@ Anyone who runs a server at home is better off with Part-DB.
 | `parts/note.py` | changes properties, every other byte stays |
 | `parts/store.py` | reads the vault, changes nothing |
 | `parts/plan.py` | works out every change before anything is written |
+| `parts/work.py` | one part while a change is worked out, and its note |
+| `parts/bom.py` | reads a parts list from KiCad |
+| `parts/match.py` | finds the part that a line of such a list means |
+| `parts/project.py` | the note of a parts list, and what is missing |
+| `parts/labels.py` | the page with labels |
 | `parts/files.py` | writes all or nothing, and undo |
 | `parts/search.py`, `parts/sheet.py` | search, and the list to count with |
-| `parts/table.py` | the table for Obsidian |
+| `parts/table.py` | the two tables for Obsidian |
 | `parts/commands.py`, `parts/window.py` | the two ways to use it |
 | `lab/drive.py` | stands in for a person in the vault test lab |
 
@@ -32,3 +37,16 @@ Anyone who runs a server at home is better off with Part-DB.
 - A new note never takes the name of another note in the vault, because links would then lead to the wrong one. It gets " (part)" at the end.
 - Every write goes to a second file first and is put in place whole. A save by Obsidian in the same moment wins, and the list stops.
 - What undo needs is written before the first note is touched. After a sudden stop the next start takes the half-done list back.
+- A line from KiCad gets a part only if the names are the same, if one part says the same and more, or if a person chose it before. Everything else is a suggestion.
+- Not counted is not missing. Such a line stands under `to_check`.
+- What a project needs stands in one table in one note, for one board. Obsidian and the person may change it, and the program reads it back.
+- `missing` and `to_check` are written into the note, because a Bases table can only show properties. Every save brings them up to date in the same step, so one undo takes back both.
+- The project note itself is never touched.
+- The label page is plain HTML with sizes in mm. The browser prints it, so no printer driver and no PDF library is needed.
+
+## What KiCad writes
+
+Read on 31 December 2026: the page on the Bill of Materials in the KiCad documentation, and the presets in its source. The schematic editor writes CSV with commas, semicolons or
+tabs, with columns that the person chooses (Reference, Value, Datasheet, Footprint, Qty, DNP by default), and can shorten `R1,R2,R3` to `R1-R3`. The older scripts put lines about the
+file on top and name the columns Ref, Qnty, Value. The board editor writes Id, Designator, Footprint, Quantity, Designation with semicolons. All of these are in the tests, written by
+hand after the documentation. No file from a real KiCad was at hand.

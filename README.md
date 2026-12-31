@@ -1,11 +1,12 @@
 # Parts brain
 
-Version 0.1.0, 31 December 2026. This is the first of three parts. **Use it on the made-up vault or on a copy, not on
+Version 0.2.0, 31 December 2026. This is the second of three parts. **Use it on the made-up vault or on a copy, not on
 the real vault yet.**
 
 It keeps your electronic parts as notes in Obsidian: how many there are, where they lie, the datasheet, and the
 projects that use them. You type a short list, one part on each line. The program shows what it understood, and
-writes the notes when you press Save.
+writes the notes when you press Save. Give it a parts list from KiCad, and it says what is missing for that project.
+It also makes labels to print.
 
 It installs nothing and needs no internet. It needs Python 3.10 or newer, which Thonny brings along.
 
@@ -18,7 +19,10 @@ It installs nothing and needs no internet. It needs Python 3.10 or newer, which 
    what will happen. Nothing is written yet.
 5. Press **Save in the vault**. Open the folder `Made-up vault` in Obsidian: the parts are in `wiki/parts`, and
    `Parts.base` shows them as a table.
-6. Press **Undo last save**. The vault is as it was before.
+6. In the tab **Projects** choose `Line robot`, press **Open a list from KiCad…** and take
+   `examples\line robot from KiCad.csv`. Red lines are missing. Press **Save in the vault**.
+7. In the tab **Find** press **Labels for these parts**. A page opens in the browser.
+8. Press **Undo last save** twice. The vault is as it was before.
 
 ## How to write the list
 
@@ -57,6 +61,45 @@ front. Put the numbers in. Lines that keep their `?` stay as they are.
 The tab **Find** looks for values, kinds, names, places and projects while you type: `10k`, `điện trở`, `esp32`, `@Box 1`, `#Line robot`,
 `resistor @Box 1`. `10k` does not find 110k. A double click opens the note in Obsidian.
 
+## What a project needs
+
+**From KiCad.** In the schematic editor choose Tools, Generate Bill of Materials, and export a CSV file. The columns Reference and
+Value are enough; with Footprint and DNP the program knows more. Lists from the board editor and from older versions of KiCad work too. Parts
+marked "do not place", holes and test points are left out, and the program says so.
+
+In the tab **Projects** choose the project, open that file, and write how many boards you build. Then:
+
+| Colour | It means |
+|---|---|
+| black | you have enough |
+| red | something is missing, the column Missing says how many |
+| brown | the program is not certain. It asks "is it LM358N?", or the part is not counted yet |
+
+- **For a brown line:** mark it, choose the right part below the table and press **Take it**. Choose the last line of that list if you do not have the part
+  at all. The program remembers it, also for the next board.
+- **Things that are not on the board**, such as motors or screws: type `2x N20 motor` below and press Add. `0x N20 motor` takes it off the list again.
+- **Copy what to buy** gives lines such as `+3x Resistor 10k #Line robot`. Keep them where you shop. When the parts are there, paste the same lines
+  under **Enter and count**.
+- **It is built** takes the parts out of the counts, once nothing is missing. After that the list is not checked any more.
+- A new list from KiCad takes the place of the old one. What you added by hand stays.
+
+Whenever you save a count, a purchase or a use, every project that is not built yet is checked again, and the program says what changed:
+"Line robot is missing 1x LM358." If two projects want the same part and there is not enough for both, both say so.
+
+## Labels
+
+In the tab **Find** search for what you want, then press **Labels for these parts**, or **Labels for the places** for your boxes. The page opens in the
+browser: press Ctrl+P, choose A4, scale 100 % and no margins, and switch headers and footers off.
+
+Without anything else you get labels of 50 x 20 mm with thin lines to cut along, on plain paper. For a sheet of stickers, measure it with a
+ruler and write into `settings.json` beside the program how far the first sticker is from the left and the top edge, and the gaps between two stickers:
+
+```
+{"vault": "…", "labels": {"size": "38.1x21.2", "edge": "4.7x10.7", "gap": "2.5x0"}}
+```
+
+If some stickers of the first sheet are gone, write how many beside **Used up on the sheet**. Print on plain paper first and hold it against the stickers.
+
 ## The notes
 
 One plain note for each part, which you can read and change without this program:
@@ -80,7 +123,32 @@ updated: 2026-12-31
 ```
 
 `have` is the amount in all places together. Empty means not counted. Add your own properties and text as you like. The program only
-changes the properties above and adds remarks at the end.
+changes the properties above and adds remarks at the end. A part that you chose for a line from KiCad also gets the property `kicad`.
+
+Each project with a list gets one more note there, for example `Parts for Line robot.md`:
+
+```
+---
+tags:
+  - parts-list
+project: "[[Line robot]]"
+boards: 1
+built: false
+missing:
+  - "1x LM7805"
+to_check:
+  - "LED: is it LED red 5mm?"
+updated: 2026-12-31
+---
+# Parts for Line robot
+
+| Part | Need | On the board | KiCad |
+|---|---|---|---|
+| [[ESP32 DevKit]] | 1 | U1 | ESP32 DevKit |
+| LM7805 | 1 | U2 | LM7805, TO-220-3_Vertical |
+```
+
+You can change the numbers at `Need`, add lines and add columns yourself. `Need` is for one board. `Missing parts.base` shows all projects in one table.
 
 It never touches a note outside its folder. So your project notes, `index.md` and `log.md` stay as they are.
 
@@ -107,6 +175,16 @@ python parts_brain.py save  VAULT LIST.txt      writes it
 python parts_brain.py find  VAULT 10k resistor
 python parts_brain.py sheet VAULT Box 1         prints a list to count with
 python parts_brain.py undo  VAULT
+
+python parts_brain.py need   VAULT                       how every project stands
+python parts_brain.py need   VAULT "Line robot"          one project
+python parts_brain.py need   VAULT "Line robot" BOM.csv --boards 2        shows what would change, writes nothing
+python parts_brain.py need   VAULT "Line robot" BOM.csv --boards 2 --save writes it
+python parts_brain.py need   VAULT "Line robot" --take "LM358=LM358N" --save
+python parts_brain.py buy    VAULT "Line robot"          what is missing, ready to enter later
+python parts_brain.py built  VAULT "Line robot"          takes the parts out of the counts
+python parts_brain.py labels VAULT @Box 1 --to labels.html
+python parts_brain.py labels VAULT --places --to labels.html --size 38.1x21.2 --edge 4.7x10.7 --gap 2.5x0 --skip 3
 ```
 
 A list with `+` or `-` is not entered twice by accident. `--again` does it on purpose. `--folder` chooses another folder for

@@ -6,7 +6,7 @@ from parts import VERSION
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = "parts-brain"
-LEFT_OUT = {".git", "dist", ".ruff_cache", "__pycache__", "settings.json", ".gitignore"}
+LEFT_OUT = {".git", "dist", ".ruff_cache", "__pycache__", "settings.json", "labels.html", ".gitignore"}
 
 
 def main():

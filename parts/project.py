@@ -207,7 +207,7 @@ def _state(one, lists, works):
     if one.built:
         return [], []
     lines = _lines(_rows(one), works, _boards(one))
-    to_check = []
+    to_check = [] if lines else ["the parts list is empty"]
     for line in lines:
         if line.say:
             to_check.append(f"{line.name}: {line.say}")

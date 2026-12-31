@@ -101,8 +101,7 @@ def _do(ask):
         return 0
     if ask.do == "buy":
         projects = [ask.project] if ask.project else [x.project for x in store.lists if not x.built]
-        print("".join(to_buy(look(store, p)) for p in projects), end="")
-        return 0
+        return _each(projects, lambda p: print(to_buy(look(store, p)), end=""))
     if ask.do in ("need", "built"):
         return _project(ask, store, keep)
     lines = load(ask.list)
@@ -122,6 +121,18 @@ def _do(ask):
     return 0
 
 
+def _each(projects, do):
+    """A project with a problem does not keep the others from being shown."""
+    code = 0
+    for project in projects:
+        try:
+            do(project)
+        except Problem as e:
+            print(f"! {e}")
+            code = 1
+    return code
+
+
 def _project(ask, store, keep):
     if ask.do == "built":
         plan = build(store, ask.project, ask.today)
@@ -130,11 +141,9 @@ def _project(ask, store, keep):
         print("\n".join([f"{plan.project} is built. {many(taken, 'part')} {'was' if taken == 1 else 'were'} taken out of the counts.", *plan.hints]))
         return 0
     if not ask.project:
-        for one in store.lists:
-            print(standing(look(store, one.project)))
         if not store.lists:
             print("There is no parts list yet. Give the name of a project and a list from KiCad.")
-        return 0
+        return _each([x.project for x in store.lists], lambda p: print(standing(look(store, p))))
     if any("=" not in t for t in ask.take):
         raise Problem("Write --take as LINE=PART, for example --take \"LM358=LM358N\".")
     take = dict(t.split("=", 1) for t in ask.take)

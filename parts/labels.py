@@ -1,6 +1,7 @@
 """Labels to print from the browser: for parts, or for the boxes they lie in. A4, every size, also for sheets of stickers."""
 import os
 import re
+import unicodedata
 from html import escape
 
 from . import Problem
@@ -46,7 +47,7 @@ class Sheet:
 
 
 def _two(text, what):
-    found = re.fullmatch(r"\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*", text, re.I)
+    found = re.fullmatch(r"\s*(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)\s*", str(text), re.I)
     if not found:
         raise Problem(f"The {what} is written as width x height in mm, for example 50x20.")
     return tuple(float(x.replace(",", ".")) for x in found.groups())
@@ -149,5 +150,6 @@ def width(text, bold=False):
     text = re.sub(r"</?b>", "", text)
     wide = 0
     for c in text:
-        wide += 0.36 if c in " .,:;'|!()[]ijltfrI-/" else 1.02 if c in "mwMW%@ΩOQG&…" or ord(c) > 0x2E80 else 0.6 if c.islower() or c.isdigit() else 0.76
+        wide += 0.37 if c in " .,:;'|!()[]ijltfrI-/" else 1.02 if c in "mwMW%@ΩOQG&…" or ord(c) > 0x2E80 else 0.6 if c.islower() or c.isdigit() else 0.79
+        wide += 0.1 if "\u031b" in unicodedata.normalize("NFD", c) else 0  # ơ and ư
     return wide * (1.06 if bold else 1)

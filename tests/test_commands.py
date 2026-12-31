@@ -93,6 +93,14 @@ class Commands(WithVault):
         self.assertIn("=", self.run_it("need", self.vault, "Line robot", "--take", "LM358", code=1))
         self.assertIn("no parts list", self.run_it("need", self.vault, "Trạm thời tiết", code=1))
 
+    def test_one_project_without_a_note(self):
+        for name in ("Line robot", "Gone"):
+            self.write(f"wiki/parts/Parts for {name}.md", f'---\ntags: [parts-list]\nproject: "[[{name}]]"\n---\n| Part | Need |\n|---|---|\n| LDR | 2 |\n')
+        said = self.run_it("need", self.vault, code=1)
+        self.assertIn("Line robot is missing 2x LDR.", said)
+        self.assertIn("“[[Gone]]”", said)
+        self.assertIn("+2x LDR #Line robot", self.run_it("buy", self.vault, code=1))
+
     def test_labels(self):
         self.run_it("save", self.vault, self.list("2 10k resistor @Box 1\n4 LDR"))
         to = os.path.join(self.top, "labels.html")

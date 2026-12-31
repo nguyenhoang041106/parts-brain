@@ -57,6 +57,10 @@ class Labels(WithVault):
                         high += float(font) * 1.2
                 self.assertLessEqual(high, sheet.high - 1, (size, name))
 
+    def test_wide_letters(self):
+        self.assertGreater(width("ươ"), width("uo"))
+        self.assertGreater(width("M"), width("m") - 0.01)
+
     def test_a_word_is_not_cut_in_two(self):
         self.assertIn("<b>Breadboard</b>", html([("Breadboard", "", "Bàn")], Sheet("38.1x21.2")))
 

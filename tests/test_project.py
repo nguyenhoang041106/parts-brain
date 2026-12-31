@@ -203,6 +203,14 @@ class Project(WithVault):
         self.assertIn("| 10k, R_Axial_DIN0207 | red box |", text)
         self.assertIn("| Glue | some |  |  | home |", text)
 
+    def test_a_list_without_its_table(self):
+        self.bom()
+        text = self.read(LIST)
+        self.write(LIST, text[:text.index("| Part")])
+        self.assertEqual(look(Store(self.vault), "Line robot").to_check, ["the parts list is empty"])
+        self.bom()
+        self.assertEqual(self.read(LIST).rstrip(), text.rstrip())
+
     def test_built(self):
         self.part("Resistor 10k", have=10, places=["Box 1"])
         self.part("LM358", have=1)
