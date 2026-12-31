@@ -12,7 +12,7 @@ import stat
 import time
 
 from . import Problem
-from .note import Note
+from .note import Note, table_in
 
 
 class Changed(Exception):
@@ -184,10 +184,16 @@ class Keep:
                     note.put_lines(key, before.lines_of(key))
         except Problem as e:
             return [f"{path} was changed since then and stays as it is: {e}."]
+        said = [f"{path} was changed by hand since then, so {' and '.join(f'“{k}”' for k in stays)} stays as it is."] if stays else []
+        tables = [(at := table_in(n.body)) and n.body[slice(*at)] for n in (before, after, note)]
+        if tables[0] and tables[0] != tables[1] and tables[2] != tables[0]:
+            if tables[2] == tables[1]:
+                note.body = note.body.replace(tables[1], tables[0], 1)
+            else:
+                said.append(f"{path} was changed by hand since then, so its table stays as it is.")
         if note.data() != now:
             self._put(path, note.data(), now)
-        said = [f"{path} was changed by hand since then, so {' and '.join(f'“{k}”' for k in stays)} stays as it is."] if stays else []
-        if (added := after.body[len(before.body.rstrip()):].strip()) and added in note.body:
+        if not tables[1] and (added := after.body[len(before.body.rstrip()):].strip()) and added in note.body:
             said.append(f"{path} was changed by hand since then, so the remark in it stays.")
         return said
 

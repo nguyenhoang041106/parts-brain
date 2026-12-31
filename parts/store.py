@@ -36,6 +36,32 @@ class Part:
         return self.note.get("counted") or ""
 
 
+    @property
+    def stem(self):
+        return _stem(self.path)
+
+    @property
+    def labels(self):
+        """What KiCad calls this part, as it was chosen before."""
+        return as_list(self.note.get("kicad"))
+
+
+@dataclass
+class PartsList:
+    """The note that says what a project needs."""
+    path: str
+    raw: bytes
+    note: Note
+
+    @property
+    def project(self):
+        return (as_list(self.note.get("project")) or [""])[0]
+
+    @property
+    def built(self):
+        return str(self.note.get("built")).casefold() in ("true", "yes")
+
+
 def as_list(value):
     return [] if value is None else [value] if isinstance(value, str) else [v for v in value if v]
 
@@ -53,7 +79,7 @@ class Store:
         if not os.path.isdir(os.path.join(self.vault, ".obsidian")):
             raise Problem("This folder is not a vault: it has no folder .obsidian inside. Choose the folder that you open in Obsidian.")
         self.folder = self._folder(folder)
-        self.parts, self.trouble, self.notes = [], [], []
+        self.parts, self.lists, self.trouble, self.notes = [], [], [], []
         for top, folders, names in os.walk(self.vault):
             folders[:] = sorted(f for f in folders if not f.startswith("."))
             here = os.path.relpath(top, self.vault).replace(os.sep, "/")
@@ -87,7 +113,10 @@ class Store:
         except OSError as e:
             self.trouble.append(f"{path} was left out: it could not be read ({e.strerror}).")
             return
-        if "part" not in [t.lstrip("#").casefold() for t in as_list(note.get("tags"))]:
+        tags = [t.lstrip("#").casefold() for t in as_list(note.get("tags"))]
+        if "parts-list" in tags:
+            self.lists.append(PartsList(path, raw, note))
+        if "part" not in tags or "parts-list" in tags:
             return
         name = note.get("part")
         have = note.get("have")
@@ -112,14 +141,16 @@ class Store:
         for notes, fits in ((own, str.__eq__), (self.notes, str.__eq__), (own, str.startswith)):
             found = [n for n in notes if wanted and fits(fold(_stem(n)), wanted)]
             if len(found) == 1:
-                stem = _stem(found[0])
-                alone = sum(_plain(_stem(n)) == _plain(stem) for n in self.notes) == 1
-                return f"[[{stem}]]" if alone else f"[[{found[0][:-3]}|{stem}]]"
+                return self.link(found[0])
             if found:
                 raise Problem(f"“{name}” fits more than one note: {', '.join(sorted(_stem(n) for n in found)[:5])}. Write more of the name.")
         names = {fold(_stem(n)): _stem(n) for n in own}
         near = [names[k] for k in get_close_matches(wanted, names, 3, 0.6)]
         raise Problem(f"There is no project note “{name}”." + (f" Is it {' or '.join(f'“{n}”' for n in near)}?" if near else " Make the note first, or leave the # away."))
+
+    def link(self, path):
+        stem = _stem(path)
+        return f"[[{path[:-3]}|{stem}]]" if sum(_plain(_stem(n)) == _plain(stem) for n in self.notes) > 1 else f"[[{stem}]]"
 
     def place(self, name):
         """The place as it is already written in the vault, and whether it is new."""

@@ -95,6 +95,12 @@ class Note:
             self.lines += new
 
 
+def table_in(body):
+    """Where the table of a parts list stands in the text: (first, last + 1). None if there is none."""
+    found = re.search(r"^[ \t]*\|[ \t]*Part[ \t]*\|.*(?:\n[ \t]*\|.*)*", body, re.M)
+    return found and found.span()
+
+
 def _only_real_ends(lines):
     """splitlines also cuts at rare signs that Obsidian does not count as the end of a line."""
     joined = []

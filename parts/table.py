@@ -1,4 +1,4 @@
-"""The table that Obsidian shows. It is written once, beside the first part, and never touched again."""
+"""The tables that Obsidian shows. They are written once, beside the first part and the first parts list, and never touched again."""
 TABLE = '''filters:
   and:
     - 'file.inFolder("FOLDER")'
@@ -75,4 +75,47 @@ views:
     sort:
       - property: file.name
         direction: ASC
+'''
+
+MISSING = '''filters:
+  and:
+    - 'file.inFolder("FOLDER")'
+    - 'file.hasTag("parts-list")'
+properties:
+  note.project:
+    displayName: Project
+  note.missing:
+    displayName: Missing
+  note.to_check:
+    displayName: To check
+  note.boards:
+    displayName: Boards
+  note.built:
+    displayName: Built
+  note.updated:
+    displayName: Updated
+  file.name:
+    displayName: Parts list
+views:
+  - type: table
+    name: Not built yet
+    filters:
+      and:
+        - 'note.built != true'
+    order:
+      - note.project
+      - note.missing
+      - note.to_check
+      - note.boards
+      - note.built
+      - note.updated
+      - file.name
+  - type: table
+    name: All projects
+    order:
+      - note.project
+      - note.boards
+      - note.built
+      - note.missing
+      - file.name
 '''
