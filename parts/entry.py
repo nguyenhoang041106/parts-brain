@@ -63,6 +63,7 @@ def read_list(text):
 def _marks(line):
     """The line with its place, projects, datasheet and remark, then what is left, then the signs that were there."""
     rest, _, remark = re.sub(r"(^|\s)//", "\\1\0", line.text).partition("\0")
+    remark = "" if remark.startswith("/") else remark  # “///” is only for the reader of the list
     rest = re.sub(r"(?:^|(?<=\s))#\[\[([^\[\]]+)\]\]", r"#\1", rest)
     links = LINK.findall(rest)
     if len(links) > 1:
