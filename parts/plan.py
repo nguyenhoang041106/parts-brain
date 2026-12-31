@@ -1,4 +1,5 @@
 """Works out what a list changes, before anything is written."""
+import copy
 import hashlib
 import re
 from dataclasses import dataclass, field
@@ -51,6 +52,8 @@ class _Work:
 
 
 def make(store, lines, today):
+    store = copy.copy(store)
+    store.places, store.taken = dict(store.places), set(store.taken)
     known = {}
     for part in store.parts:
         known.setdefault(part.named.key, _Work(part.named, part))

@@ -161,6 +161,12 @@ class Other(Planning):
         self.part("LDR", have=2, datasheet='"[[old.pdf]]"')
         self.assertIn("[[old.pdf]]", self.hints("LDR [[new.pdf]]"))
 
+    def test_a_plan_leaves_what_was_read_as_it_was(self):
+        self.part("LDR", have=2, places=["Box 1"])
+        store = Store(self.vault)
+        first, second = (make(store, read_list("3 NTC @Box 7\n+1 LDR @Box 7"), TODAY) for _ in range(2))
+        self.assertEqual((first.changes, first.rows), (second.changes, second.rows))
+
     def test_nothing_to_do(self):
         self.part("LDR", have=2)
         plan = self.plan("LDR")
