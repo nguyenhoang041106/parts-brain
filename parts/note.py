@@ -51,6 +51,14 @@ class Note:
     def has(self, key):
         return self._span(key) is not None
 
+    def keys(self):
+        return [k for k, _, _ in self._spans()]
+
+    def lines_of(self, key):
+        """The lines of a property as they are written, or None."""
+        span = self._span(key)
+        return span and self.lines[span[0]:span[1]]
+
     def get(self, key):
         """A text, a list of texts, or None if it is empty or not there."""
         span = self._span(key)
@@ -67,18 +75,20 @@ class Note:
 
     def set(self, key, value):
         if value is self.ABSENT:
-            new = []
+            new = None
         elif isinstance(value, (list, tuple)):
             new = [f"{key}:"] + [f"  - {_write(v)}" for v in value]
         else:
             new = [f"{key}: {_write(value)}".rstrip()]
-        new = [line + self.end for line in new]
+        self.put_lines(key, new and [line + self.end for line in new])
+
+    def put_lines(self, key, new):
         span = self._span(key)
         if span:
             after = self.lines[span[1]].strip() if span[1] < len(self.lines) else ""
             if after[:1] in ("]", "}"):
                 raise Problem(f"its property “{key}” is written over several lines in a way this program does not change")
-            self.lines[span[0]:span[1]] = new
+            self.lines[span[0]:span[1]] = new or []
         elif new:
             if not self.first:
                 self.first = self.last = "---" + self.end
