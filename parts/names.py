@@ -135,6 +135,17 @@ def _value_in(words, unit, only_with_unit=False):
 
 
 def read_name(text):
+    """The part that a text means. Its name, read again, means the same part."""
+    named = _read(text)
+    for _ in range(5):
+        again = _read(named.name)
+        if again.key == named.key:
+            break
+        named = again
+    return named
+
+
+def _read(text):
     words = _tokens(text)
     folded = [fold(w) for w in words]
     for kind, phrases in KINDS[:4]:

@@ -99,5 +99,12 @@ class Close(unittest.TestCase):
         self.assertEqual(fold("Điện trở"), "dien tro")
 
 
+class Again(unittest.TestCase):
+    def test_a_name_that_was_written_down_is_read_as_the_same_part(self):
+        for text in ("relay 0 104 resistor V", "resistor 10 k 22 k", "10k 22k resistor cap 104", "tụ hóa 470uF/25V", "biến trở 10k"):
+            named = read_name(text)
+            self.assertEqual(read_name(named.name).key, named.key, text)
+
+
 if __name__ == "__main__":
     unittest.main()
